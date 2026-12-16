@@ -17,7 +17,7 @@ export interface BreadcrumbContextType {
   updateBreadcrumb: (
     path: string,
     newLabel: string,
-    params?: { key: string; value: string }[]
+    params?: { key: string; value: string }[],
   ) => void;
   resetBreadcrumb: (path: string) => void;
   getBreadcrumbTrail: (currentPath: string) => Breadcrumb[];

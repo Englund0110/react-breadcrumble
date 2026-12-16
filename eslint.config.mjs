@@ -6,5 +6,5 @@ export default defineConfig(
   eslint.configs.recommended,
   tseslint.configs.strict,
   tseslint.configs.stylistic,
-  globalIgnores(["dist/", "node_modules/"])
+  globalIgnores(["dist/", "node_modules/"]),
 );
