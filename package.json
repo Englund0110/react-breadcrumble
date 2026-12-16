@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "description": "A flexible and easy-to-use library for managing breadcrumbs in React applications",
   "type": "module",
+  "packageManager": "pnpm@10.28.0",
   "license": "MIT",
   "homepage": "https://github.com/Englund0110/react-breadcrumble#readme",
   "bugs": {
@@ -40,13 +41,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tsconfig/strictest": "^2.0.8",
-    "@types/react": "^19.2.18",
-    "bumpp": "^12.2.2",
-    "eslint": "^10.9.1",
-    "tsdown": "^0.22.14",
-    "typescript": "^7.0.2",
-    "typescript-eslint": "^8.68.0",
-    "vitest": "^4.1.11"
+    "@tsconfig/strictest": "^2.0.9",
+    "@types/react": "^19.3.4",
+    "bumpp": "^12.3.0",
+    "eslint": "^10.17.0",
+    "tsdown": "^0.23.10",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   }
 }
