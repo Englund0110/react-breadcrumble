@@ -4,7 +4,7 @@ import {
   matchBreadcrumbByPath,
   replacePathParams,
 } from "../src/utils";
-import { Breadcrumb } from "../src/types";
+import type { Breadcrumb } from "../src/types";
 
 // Shared breadcrumbs data
 const breadcrumbs: Breadcrumb[] = [
