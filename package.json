@@ -32,6 +32,7 @@
     "dev": "tsdown --watch",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "release": "bumpp && pnpm publish",
     "release-alpha": "bumpp && pnpm publish --tag alpha",
     "prepublishOnly": "pnpm run build"
