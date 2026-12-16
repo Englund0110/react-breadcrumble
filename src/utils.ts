@@ -8,7 +8,7 @@ import { type Breadcrumb } from "./types";
  */
 export const matchBreadcrumbByPath = (
   path: string,
-  definitions: Breadcrumb[]
+  definitions: Breadcrumb[],
 ): Breadcrumb | undefined => {
   return definitions.find((breadcrumb) => {
     let breadcrumbPath = breadcrumb.path.replace(/{[^/]+}/g, "([^/]+)");
@@ -29,7 +29,7 @@ export const matchBreadcrumbByPath = (
 export const buildBreadcrumbTrail = (
   currentPath: string,
   definitions: Breadcrumb[],
-  trail: Breadcrumb[] = []
+  trail: Breadcrumb[] = [],
 ): Breadcrumb[] => {
   const currentBreadcrumb = matchBreadcrumbByPath(currentPath, definitions);
 
@@ -42,7 +42,7 @@ export const buildBreadcrumbTrail = (
   if (currentBreadcrumb.parent) {
     const parentBreadcrumb = matchBreadcrumbByPath(
       currentBreadcrumb.parent,
-      definitions
+      definitions,
     );
     if (parentBreadcrumb) {
       return buildBreadcrumbTrail(parentBreadcrumb.path, definitions, trail);
@@ -60,13 +60,13 @@ export const buildBreadcrumbTrail = (
  */
 export const replacePathParams = (
   path: string,
-  params?: { key: string; value: string }[]
+  params?: { key: string; value: string }[],
 ): string => {
   if (!params) return path;
 
   return params.reduce(
     (transformedPath, param) =>
       transformedPath.replace(`{${param.key}}`, param.value),
-    path
+    path,
   );
 };

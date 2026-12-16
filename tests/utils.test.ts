@@ -157,7 +157,7 @@ describe("buildBreadcrumbTrail", () => {
     ],
   ])("returns breadcrumb trail for path %s", (path, expected) => {
     expect(buildBreadcrumbTrail(path, breadcrumbsWithParents)).toStrictEqual(
-      expected
+      expected,
     );
   });
 });
@@ -215,8 +215,8 @@ describe("replacePathParams", () => {
     "replaces placeholders in path %s with params %s",
     (breadcrumb, params, expected) => {
       expect(replacePathParams(breadcrumb.path, params)).toStrictEqual(
-        expected
+        expected,
       );
-    }
+    },
   );
 });

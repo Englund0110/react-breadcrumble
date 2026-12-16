@@ -33,6 +33,8 @@
     "test": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "release": "bumpp && pnpm publish",
     "release-alpha": "bumpp && pnpm publish --tag alpha",
     "prepublishOnly": "pnpm run build"
@@ -46,6 +48,7 @@
     "@types/react": "^19.3.4",
     "bumpp": "^12.3.0",
     "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "tsdown": "^0.23.10",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

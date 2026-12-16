@@ -15,7 +15,7 @@ export const BreadcrumbProvider = ({
   breadcrumbs: initialBreadcrumbs,
 }: BreadcrumbProviderProps) => {
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>(
-    initialBreadcrumbs || []
+    initialBreadcrumbs || [],
   );
 
   /**
@@ -25,16 +25,15 @@ export const BreadcrumbProvider = ({
     (
       path: string,
       newLabel: string,
-      params?: { key: string; value: string }[] | undefined
+      params?: { key: string; value: string }[] | undefined,
     ) => {
       setBreadcrumbs((prevBreadcrumbs) =>
-        prevBreadcrumbs.map(
-          (b): Breadcrumb =>
-            b.path === path ? { ...b, label: newLabel, params } : b
-        )
+        prevBreadcrumbs.map((b): Breadcrumb =>
+          b.path === path ? { ...b, label: newLabel, params } : b,
+        ),
       );
     },
-    [setBreadcrumbs]
+    [setBreadcrumbs],
   );
 
   /**
@@ -43,15 +42,15 @@ export const BreadcrumbProvider = ({
   const resetBreadcrumb = useCallback(
     (path: string) => {
       const initialBreadcrumb = initialBreadcrumbs?.find(
-        (b) => b.path === path
+        (b) => b.path === path,
       );
       if (initialBreadcrumb) {
         setBreadcrumbs((prevBreadcrumbs) =>
-          prevBreadcrumbs.map((b) => (b.path === path ? initialBreadcrumb : b))
+          prevBreadcrumbs.map((b) => (b.path === path ? initialBreadcrumb : b)),
         );
       }
     },
-    [setBreadcrumbs]
+    [setBreadcrumbs],
   );
 
   /**
@@ -61,7 +60,7 @@ export const BreadcrumbProvider = ({
     (currentPath: string) => {
       return buildBreadcrumbTrail(currentPath, breadcrumbs);
     },
-    [buildBreadcrumbTrail, breadcrumbs]
+    [buildBreadcrumbTrail, breadcrumbs],
   );
 
   return (
