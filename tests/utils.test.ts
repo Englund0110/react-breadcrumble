@@ -220,3 +220,127 @@ describe("replacePathParams", () => {
     },
   );
 });
+
+describe("matchBreadcrumbByPath picks the most specific definition", () => {
+  test("static segment beats {param}, whatever the order", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/users/{id}", label: "User" },
+      { path: "/users/new", label: "New user" },
+    ];
+    expect(matchBreadcrumbByPath("/users/new", definitions)?.label).toBe(
+      "New user",
+    );
+    expect(
+      matchBreadcrumbByPath("/users/new", [...definitions].reverse())?.label,
+    ).toBe("New user");
+    expect(matchBreadcrumbByPath("/users/123", definitions)?.label).toBe(
+      "User",
+    );
+  });
+
+  test("{param} beats *, whatever the order", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/docs/*", label: "Any" },
+      { path: "/docs/{slug}", label: "Doc" },
+    ];
+    expect(matchBreadcrumbByPath("/docs/intro", definitions)?.label).toBe(
+      "Doc",
+    );
+    expect(
+      matchBreadcrumbByPath("/docs/intro", [...definitions].reverse())?.label,
+    ).toBe("Doc");
+  });
+
+  test("segments are compared from left to right", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/{team}/settings", label: "Team settings" },
+      { path: "/admin/{page}", label: "Admin page" },
+    ];
+    expect(matchBreadcrumbByPath("/admin/settings", definitions)?.label).toBe(
+      "Admin page",
+    );
+  });
+
+  test("on a tie, the first definition wins", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/users/{id}", label: "First" },
+      { path: "/users/{userId}", label: "Second" },
+    ];
+    expect(matchBreadcrumbByPath("/users/1", definitions)?.label).toBe("First");
+  });
+});
+
+describe("matchBreadcrumbByPath treats special characters literally", () => {
+  test.each([
+    ["/file.json", "/file.json", true],
+    ["/file.json", "/filexjson", false],
+    ["/c++", "/c++", true],
+    ["/c++", "/cc", false],
+    ["/what?", "/what?", true],
+    ["/what?", "/wha", false],
+    ["/(group)", "/(group)", true],
+    ["/(group)", "/group", false],
+    ["/a|b", "/a|b", true],
+    ["/a|b", "/b", false],
+    ["/price$", "/price$", true],
+    ["/files/{name}.json", "/files/report.json", true],
+    ["/files/{name}.json", "/files/reportxjson", false],
+  ])("definition %s matches %s: %s", (definitionPath, path, matches) => {
+    const definitions: Breadcrumb[] = [{ path: definitionPath, label: "X" }];
+    expect(matchBreadcrumbByPath(path, definitions) !== undefined).toBe(
+      matches,
+    );
+  });
+});
+
+describe("buildBreadcrumbTrail", () => {
+  test("stops when two parents form a loop", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/a", label: "A", parent: "/b" },
+      { path: "/b", label: "B", parent: "/a" },
+    ];
+    expect(
+      buildBreadcrumbTrail("/a", definitions).map((b) => b.label),
+    ).toStrictEqual(["B", "A"]);
+  });
+
+  test("stops when a breadcrumb is its own parent", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/a", label: "A", parent: "/a" },
+    ];
+    expect(
+      buildBreadcrumbTrail("/a", definitions).map((b) => b.label),
+    ).toStrictEqual(["A"]);
+  });
+
+  test("stops at a parent that has no definition", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/a", label: "A", parent: "/missing" },
+    ];
+    expect(
+      buildBreadcrumbTrail("/a", definitions).map((b) => b.label),
+    ).toStrictEqual(["A"]);
+  });
+
+  test("finds the parent by exact path before matching", () => {
+    const definitions: Breadcrumb[] = [
+      { path: "/users/{id}", label: "User", parent: "/users" },
+      { path: "/users/new", label: "New user", parent: "/users" },
+      { path: "/users", label: "Users" },
+      { path: "/users/{id}/edit", label: "Edit", parent: "/users/{id}" },
+    ];
+    expect(
+      buildBreadcrumbTrail("/users/1/edit", definitions).map((b) => b.label),
+    ).toStrictEqual(["Users", "User", "Edit"]);
+    expect(
+      buildBreadcrumbTrail("/users/new", definitions).map((b) => b.label),
+    ).toStrictEqual(["Users", "New user"]);
+  });
+
+  test("does not change the trail array passed in", () => {
+    const tail: Breadcrumb[] = [{ path: "/tail", label: "Tail" }];
+    const result = buildBreadcrumbTrail("/users", breadcrumbsWithParents, tail);
+    expect(tail).toStrictEqual([{ path: "/tail", label: "Tail" }]);
+    expect(result.map((b) => b.label)).toStrictEqual(["Home", "Users", "Tail"]);
+  });
+});
