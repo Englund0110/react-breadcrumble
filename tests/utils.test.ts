@@ -5,36 +5,7 @@ import {
   replacePathParams,
 } from "../src/utils";
 import type { Breadcrumb } from "../src/types";
-
-const definitions: Breadcrumb[] = [
-  { path: "/", label: "Home" },
-  { path: "/users", label: "Users", parent: "/" },
-  { path: "/users/{id}", label: "User", parent: "/users" },
-  { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
-  {
-    path: "/users/{id}/posts/{id}",
-    label: "Post",
-    parent: "/users/{id}/posts",
-  },
-  {
-    path: "/users/{id}/posts/{id}/*",
-    label: "Post section",
-    parent: "/users/{id}/posts/{id}",
-  },
-  {
-    path: "/users/{id}/posts/{id}/*/comments",
-    label: "Comments",
-    parent: "/users/{id}/posts/{id}/*",
-  },
-  {
-    path: "/users/{id}/posts/{id}/*/likes/*",
-    label: "Likes",
-    parent: "/users/{id}/posts/{id}/*",
-  },
-  { path: "/about", label: "About" },
-];
-
-const paths = (trail: Breadcrumb[]) => trail.map((b) => b.path);
+import { definitions, paths } from "./fixtures";
 
 describe("matchBreadcrumbByPath", () => {
   test.each([
@@ -69,7 +40,6 @@ describe("matchBreadcrumbByPath", () => {
       definitions.at(-1),
     );
   });
-
   test.each([
     {
       name: "static segment beats {param}",
