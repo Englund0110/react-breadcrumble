@@ -1,4 +1,4 @@
-import { createContext, useCallback, useState } from "react";
+import { createContext, useCallback, useMemo, useState } from "react";
 import {
   type Breadcrumb,
   type BreadcrumbContextType,
@@ -33,7 +33,7 @@ export const BreadcrumbProvider = ({
         ),
       );
     },
-    [setBreadcrumbs],
+    [],
   );
 
   /**
@@ -50,7 +50,7 @@ export const BreadcrumbProvider = ({
         );
       }
     },
-    [setBreadcrumbs],
+    [initialBreadcrumbs],
   );
 
   /**
@@ -60,19 +60,23 @@ export const BreadcrumbProvider = ({
     (currentPath: string) => {
       return buildBreadcrumbTrail(currentPath, breadcrumbs);
     },
-    [buildBreadcrumbTrail, breadcrumbs],
+    [breadcrumbs],
+  );
+
+  // Memoized so components using the context only re-render when it changes
+  const value = useMemo(
+    () => ({
+      breadcrumbs,
+      setBreadcrumbs,
+      updateBreadcrumb,
+      resetBreadcrumb,
+      getBreadcrumbTrail,
+    }),
+    [breadcrumbs, updateBreadcrumb, resetBreadcrumb, getBreadcrumbTrail],
   );
 
   return (
-    <BreadcrumbContext.Provider
-      value={{
-        breadcrumbs,
-        setBreadcrumbs,
-        updateBreadcrumb,
-        resetBreadcrumb,
-        getBreadcrumbTrail,
-      }}
-    >
+    <BreadcrumbContext.Provider value={value}>
       {children}
     </BreadcrumbContext.Provider>
   );
