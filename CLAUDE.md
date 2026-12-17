@@ -26,6 +26,7 @@ Tests use Vitest. Follow the style in the existing files in `tests/`:
 - **Use `test.each` with object rows** when several cases share one assertion, and put the values in the name with `$name`: `"matches $path to $expected"`. Use a plain `test` when a case needs its own setup or several assertions.
 - **Compare by `path`.** Paths identify definitions uniquely, labels don't. Use the `paths()` helper for lists and trails, and `?.path` for a single match.
 - **Use the shared fixture** from `tests/fixtures.ts` (`definitions` and `paths`) for normal cases. Build a small local list when a test is about a specific setup, such as definition order or a parent loop.
+- **Check order-independence** by running a case against the list and against `list.toReversed()`.
 - **Use real values in test paths** (`/users/1`), not placeholders (`/users/{id}`).
 - Use `toBe` for strings and identity, `toStrictEqual` for arrays and objects, and `toBeUndefined` for no match.
 - Import types with `import type`. `verbatimModuleSyntax` is on.
