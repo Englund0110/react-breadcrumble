@@ -50,6 +50,23 @@ describe("BreadcrumbProvider", () => {
     expect(result.current.breadcrumbs).toStrictEqual([]);
   });
 
+  test("keeps the same context value when re-rendered without changes", () => {
+    const { result, rerender } = renderBreadcrumbs(definitions);
+    const before = result.current;
+    rerender();
+    expect(result.current).toBe(before);
+  });
+
+  test("keeps the same functions after a state change", () => {
+    const { result } = renderBreadcrumbs(definitions);
+    const { updateBreadcrumb, resetBreadcrumb, setBreadcrumbs } =
+      result.current;
+    act(() => result.current.updateBreadcrumb("/users", "People"));
+    expect(result.current.updateBreadcrumb).toBe(updateBreadcrumb);
+    expect(result.current.resetBreadcrumb).toBe(resetBreadcrumb);
+    expect(result.current.setBreadcrumbs).toBe(setBreadcrumbs);
+  });
+
   describe("updateBreadcrumb", () => {
     test("changes the label and params of the breadcrumb with that path", () => {
       const { result } = renderBreadcrumbs(definitions);
@@ -113,6 +130,19 @@ describe("BreadcrumbProvider", () => {
       });
       act(() => result.current.resetBreadcrumb("/users/{id}"));
       expect(find(result.current.breadcrumbs, "/users")?.label).toBe("People");
+    });
+
+    test("restores from the latest breadcrumbs passed in", () => {
+      let list: Breadcrumb[] = [{ path: "/a", label: "First" }];
+      const { result, rerender } = renderHook(() => useBreadcrumbs(), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider breadcrumbs={list}>{children}</BreadcrumbProvider>
+        ),
+      });
+      list = [{ path: "/a", label: "Second" }];
+      rerender();
+      act(() => result.current.resetBreadcrumb("/a"));
+      expect(find(result.current.breadcrumbs, "/a")?.label).toBe("Second");
     });
 
     test("changes nothing for a path without a definition", () => {
