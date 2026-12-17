@@ -1,222 +1,118 @@
-import { expect, test, describe } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
   buildBreadcrumbTrail,
   matchBreadcrumbByPath,
   replacePathParams,
 } from "../src/utils";
-import type { Breadcrumb } from "../src/types";
+import { definitions, paths } from "./fixtures";
 
-// Shared breadcrumbs data
-const breadcrumbs: Breadcrumb[] = [
-  { path: "/", label: "Home" },
-  { path: "/users", label: "Users" },
-  { path: "/users/{id}", label: "User" },
-  { path: "/users/{id}/posts", label: "Posts" },
-  { path: "/users/{id}/posts/{id}", label: "Post" },
-  { path: "/users/{id}/posts/{id}/*", label: "Post" },
-  { path: "/users/{id}/posts/{id}/*/comments", label: "Comments" },
-  { path: "/users/{id}/posts/{id}/*/likes/*", label: "Likes" },
-  { path: "/about", label: "About" },
-];
-
-const breadcrumbsWithParents: Breadcrumb[] = [
-  { path: "/", label: "Home" },
-  { path: "/users", label: "Users", parent: "/" },
-  { path: "/users/{id}", label: "User", parent: "/users" },
-  { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
-  {
-    path: "/users/{id}/posts/{id}",
-    label: "Post",
-    parent: "/users/{id}/posts",
-  },
-  {
-    path: "/users/{id}/posts/{id}/*",
-    label: "Post",
-    parent: "/users/{id}/posts/{id}",
-  },
-  {
-    path: "/users/{id}/posts/{id}/*/comments",
-    label: "Comments",
-    parent: "/users/{id}/posts/{id}/*",
-  },
-  { path: "/about", label: "About" },
-];
-
-// Tests
 describe("matchBreadcrumbByPath", () => {
   test.each([
-    ["/", { path: "/", label: "Home" }],
-    ["/users", { path: "/users", label: "Users" }],
-    ["/users/123", { path: "/users/{id}", label: "User" }],
-    ["/users/123/posts", { path: "/users/{id}/posts", label: "Posts" }],
-    [
-      "/users/123/posts/{id}",
-      { path: "/users/{id}/posts/{id}", label: "Post" },
-    ],
-    [
-      "/users/123/posts/{id}/wildcard",
-      { path: "/users/{id}/posts/{id}/*", label: "Post" },
-    ],
-    [
-      "/users/123/posts/{id}/wildcard/comments",
-      { path: "/users/{id}/posts/{id}/*/comments", label: "Comments" },
-    ],
-    [
-      "/users/123/posts/{id}/wildcard/likes/anotherwildcard",
-      { path: "/users/{id}/posts/{id}/*/likes/*", label: "Likes" },
-    ],
-  ])("finds breadcrumb for path %s", (path, expected) => {
-    expect(matchBreadcrumbByPath(path, breadcrumbs)).toStrictEqual(expected);
+    { path: "/", expected: "/" },
+    { path: "/users", expected: "/users" },
+    { path: "/users/1", expected: "/users/{id}" },
+    { path: "/users/1/posts", expected: "/users/{id}/posts" },
+    { path: "/users/1/posts/2", expected: "/users/{id}/posts/{id}" },
+    { path: "/users/1/posts/2/a", expected: "/users/{id}/posts/{id}/*" },
+    {
+      path: "/users/1/posts/2/a/comments",
+      expected: "/users/{id}/posts/{id}/*/comments",
+    },
+    {
+      path: "/users/1/posts/2/a/likes/b",
+      expected: "/users/{id}/posts/{id}/*/likes/*",
+    },
+  ])("matches $path to $expected", ({ path, expected }) => {
+    expect(matchBreadcrumbByPath(path, definitions)?.path).toBe(expected);
+  });
+
+  test.each([
+    { path: "/does-not-exist" },
+    { path: "/users/1/unknown" },
+    { path: "" },
+  ])("returns undefined for $path", ({ path }) => {
+    expect(matchBreadcrumbByPath(path, definitions)).toBeUndefined();
+  });
+
+  test("returns the definition object itself", () => {
+    expect(matchBreadcrumbByPath("/about", definitions)).toBe(
+      definitions.at(-1),
+    );
   });
 });
 
 describe("buildBreadcrumbTrail", () => {
   test.each([
-    ["/does-not-exist", []],
-    ["/", [{ path: "/", label: "Home" }]],
-    [
-      "/users",
-      [
-        { path: "/", label: "Home" },
-        { path: "/users", label: "Users", parent: "/" },
+    { path: "/does-not-exist", expected: [] },
+    { path: "/", expected: ["/"] },
+    { path: "/about", expected: ["/about"] },
+    { path: "/users", expected: ["/", "/users"] },
+    { path: "/users/1", expected: ["/", "/users", "/users/{id}"] },
+    {
+      path: "/users/1/posts/2",
+      expected: [
+        "/",
+        "/users",
+        "/users/{id}",
+        "/users/{id}/posts",
+        "/users/{id}/posts/{id}",
       ],
-    ],
-    [
-      "/users/123",
-      [
-        { path: "/", label: "Home" },
-        { path: "/users", label: "Users", parent: "/" },
-        { path: "/users/{id}", label: "User", parent: "/users" },
+    },
+    {
+      path: "/users/1/posts/2/a/comments",
+      expected: [
+        "/",
+        "/users",
+        "/users/{id}",
+        "/users/{id}/posts",
+        "/users/{id}/posts/{id}",
+        "/users/{id}/posts/{id}/*",
+        "/users/{id}/posts/{id}/*/comments",
       ],
-    ],
-    [
-      "/users/123/posts",
-      [
-        { path: "/", label: "Home" },
-        { path: "/users", label: "Users", parent: "/" },
-        { path: "/users/{id}", label: "User", parent: "/users" },
-        { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
-      ],
-    ],
-    [
-      "/users/123/posts/321",
-      [
-        { path: "/", label: "Home" },
-        { path: "/users", label: "Users", parent: "/" },
-        { path: "/users/{id}", label: "User", parent: "/users" },
-        { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
-        {
-          path: "/users/{id}/posts/{id}",
-          label: "Post",
-          parent: "/users/{id}/posts",
-        },
-      ],
-    ],
-    [
-      "/users/123/posts/321/wildcard",
-      [
-        { path: "/", label: "Home" },
-        { path: "/users", label: "Users", parent: "/" },
-        { path: "/users/{id}", label: "User", parent: "/users" },
-        { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
-        {
-          path: "/users/{id}/posts/{id}",
-          label: "Post",
-          parent: "/users/{id}/posts",
-        },
-        {
-          path: "/users/{id}/posts/{id}/*",
-          label: "Post",
-          parent: "/users/{id}/posts/{id}",
-        },
-      ],
-    ],
-    [
-      "/users/123/posts/321/wildcard/comments",
-      [
-        { path: "/", label: "Home" },
-        { path: "/users", label: "Users", parent: "/" },
-        { path: "/users/{id}", label: "User", parent: "/users" },
-        { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
-        {
-          path: "/users/{id}/posts/{id}",
-          label: "Post",
-          parent: "/users/{id}/posts",
-        },
-        {
-          path: "/users/{id}/posts/{id}/*",
-          label: "Post",
-          parent: "/users/{id}/posts/{id}",
-        },
-        {
-          path: "/users/{id}/posts/{id}/*/comments",
-          label: "Comments",
-          parent: "/users/{id}/posts/{id}/*",
-        },
-      ],
-    ],
-  ])("returns breadcrumb trail for path %s", (path, expected) => {
-    expect(buildBreadcrumbTrail(path, breadcrumbsWithParents)).toStrictEqual(
+    },
+  ])("builds the trail for $path", ({ path, expected }) => {
+    expect(paths(buildBreadcrumbTrail(path, definitions))).toStrictEqual(
       expected,
     );
+  });
+
+  test("stops when a parent has no definition", () => {
+    const list = [{ path: "/a", label: "A", parent: "/missing" }];
+    expect(paths(buildBreadcrumbTrail("/a", list))).toStrictEqual(["/a"]);
   });
 });
 
 describe("replacePathParams", () => {
   test.each([
-    [{ path: "/users", label: "Users", parent: "/" }, [], "/users"],
-    [
-      {
-        path: "/users/{id}",
-        label: "User",
-        parent: "/users",
-        params: [{ key: "ids", value: "123" }],
-      },
-      [{ key: "ids", value: "123" }],
-      "/users/{id}",
-    ],
-    [
-      {
-        path: "/users/{id}",
-        label: "User",
-        parent: "/users",
-        params: [{ key: "id", value: "123" }],
-      },
-      [{ key: "id", value: "123" }],
-      "/users/123",
-    ],
-    [
-      {
-        path: "/users/{id}/posts",
-        label: "Posts",
-        parent: "/users",
-        params: [{ key: "id", value: "123" }],
-      },
-      [{ key: "id", value: "123" }],
-      "/users/123/posts",
-    ],
-    [
-      {
-        path: "/users/{id}/posts/{id}",
-        label: "Posts",
-        parent: "/users",
-        params: [
-          { key: "id", value: "123" },
-          { key: "id", value: "312" },
-        ],
-      },
-      [
-        { key: "id", value: "123" },
-        { key: "id", value: "312" },
+    { path: "/users", params: undefined, expected: "/users" },
+    { path: "/users", params: [], expected: "/users" },
+    {
+      path: "/users/{id}",
+      params: [{ key: "other", value: "1" }],
+      expected: "/users/{id}",
+    },
+    {
+      path: "/users/{id}",
+      params: [{ key: "id", value: "1" }],
+      expected: "/users/1",
+    },
+    {
+      path: "/users/{id}/posts",
+      params: [{ key: "id", value: "1" }],
+      expected: "/users/1/posts",
+    },
+    {
+      path: "/users/{id}/posts/{id}",
+      params: [
+        { key: "id", value: "1" },
+        { key: "id", value: "2" },
       ],
-      "/users/123/posts/312",
-    ],
+      expected: "/users/1/posts/2",
+    },
   ])(
-    "replaces placeholders in path %s with params %s",
-    (breadcrumb, params, expected) => {
-      expect(replacePathParams(breadcrumb.path, params)).toStrictEqual(
-        expected,
-      );
+    "replaces $path with $params as $expected",
+    ({ path, params, expected }) => {
+      expect(replacePathParams(path, params)).toBe(expected);
     },
   );
 });
