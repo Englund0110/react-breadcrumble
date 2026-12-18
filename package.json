@@ -1,7 +1,7 @@
 {
   "name": "react-breadcrumble",
   "version": "3.0.1-alpha1",
-  "description": "A flexible and easy-to-use library for managing breadcrumbs in React applications",
+  "description": "Breadcrumbs for React, built from a list of paths and their parents.",
   "keywords": [
     "react",
     "breadcrumb",

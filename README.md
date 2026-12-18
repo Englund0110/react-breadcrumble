@@ -6,7 +6,7 @@
 [![CI](https://github.com/Englund0110/react-breadcrumble/actions/workflows/node.js.yml/badge.svg?branch=master)](https://github.com/Englund0110/react-breadcrumble/actions/workflows/node.js.yml)
 [![license](https://img.shields.io/npm/l/react-breadcrumble)](LICENSE)
 
-Breadcrumbs for React: define them by path, and get the trail for the current page. See the [documentation](https://englund0110.github.io/react-breadcrumble/).
+Breadcrumbs for React, built from a list of paths and their parents. See the [documentation](https://englund0110.github.io/react-breadcrumble/).
 
 It doesn't depend on a router: you give it the current path and it gives you the trail. Labels can come from the path params, or a page can set them once its data has loaded. React is the only peer dependency.
 
