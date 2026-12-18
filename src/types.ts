@@ -37,6 +37,11 @@ export interface BreadcrumbContextType {
  * Props for the BreadcrumbProvider component.
  */
 export interface BreadcrumbProviderProps {
+  /**
+   * The breadcrumb definitions. When a list with different contents is
+   * passed, the provider follows it. Labels and params set with
+   * `updateBreadcrumb` are kept until `resetBreadcrumb` is called.
+   */
   breadcrumbs?: Breadcrumb[];
   /**
    * Base path of an app served under a subpath, like `/app`. It is removed

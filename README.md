@@ -110,6 +110,14 @@ For an app served under a subpath, pass `basePath` to the provider. It is remove
 
 `getBreadcrumbTrail("/app/users/1")` then matches `/users/{id}`. The paths in the trail don't include the base path. Routers like React Router and TanStack Router add it to links themselves, given the same base path. Without the provider, use `stripBasePath(path, "/app")`.
 
+### Changing the definitions
+
+The provider follows changes to the `breadcrumbs` prop. When a new list is passed, the breadcrumbs come from the new list, and breadcrumbs set with `setBreadcrumbs` are replaced.
+
+A breadcrumb changed with `updateBreadcrumb` keeps its label and params until `resetBreadcrumb` is called for its path. `useBreadcrumb` calls it on unmount, so its label stays while the component is mounted. If the path is removed from the list and added back, the breadcrumb gets the changed label and params again. If `setBreadcrumbs` gives the path another label or params, the change is dropped.
+
+The provider compares the list by content: path, label, parent and params. A new list with the same contents, like one written inline, changes nothing. A function label written inline is a new function on each render, so define a list with function labels outside the component, or wrap it in `useMemo`.
+
 ### Function labels
 
 A label can be a function of the breadcrumb's params. It returns a `ReactNode`, so it can return a string or an element:
@@ -152,3 +160,5 @@ useBreadcrumb("/users/{id}", user?.name ?? "", { id: userId });
 ```
 
 For more control, use `updateBreadcrumb` and `resetBreadcrumb` from `useBreadcrumbs` directly. `useBreadcrumb` calls them in a `useEffect`.
+
+If no breadcrumb has the path passed to `updateBreadcrumb` or `useBreadcrumb`, the label applies once a breadcrumb with that path is added, for example when the definitions load after the page. In development builds, a warning in the console names the path, so a typo doesn't go unnoticed.
