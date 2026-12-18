@@ -117,7 +117,7 @@ The provider follows changes to the `breadcrumbs` prop. When a new list is passe
 - A breadcrumb changed with `updateBreadcrumb` or `useBreadcrumb` keeps its label and params, if its path is still in the new list. If the path was removed, the change is dropped.
 - Breadcrumbs set with `setBreadcrumbs` are replaced by the new list.
 
-The provider compares the list by reference. Define it outside the component, or wrap it in `useMemo`, so it isn't a new list on each render.
+The provider compares the list by content: path, label, parent and params. A new list with the same contents, like one written inline, changes nothing. A function label written inline is a new function on each render, so define a list with function labels outside the component, or wrap it in `useMemo`.
 
 ### Function labels
 

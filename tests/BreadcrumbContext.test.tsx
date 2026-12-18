@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { BreadcrumbProvider } from "../src/BreadcrumbContext";
-import { useBreadcrumbs } from "../src/hooks";
+import { useBreadcrumb, useBreadcrumbs } from "../src/hooks";
 import type { Breadcrumb } from "../src/types";
 import { definitions, paths } from "./fixtures";
 
@@ -135,6 +135,54 @@ describe("BreadcrumbProvider", () => {
     act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
     setList([{ path: "/b", label: "B" }]);
     expect(paths(result.current.breadcrumbs)).toStrictEqual(["/b"]);
+  });
+
+  test("replaces a breadcrumb set with setBreadcrumbs whose path is in both lists", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.setBreadcrumbs([{ path: "/a", label: "X" }]));
+    setList([{ path: "/a", label: "New A" }]);
+    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("New A");
+  });
+
+  test("keeps its state when given a new list with the same contents", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
+    const before = result.current;
+    setList([{ path: "/a", label: "A" }]);
+    expect(result.current).toBe(before);
+  });
+
+  test("applies the new definition to a breadcrumb set with useBreadcrumb", () => {
+    let list: Breadcrumb[] = [
+      { path: "/users", label: "Users" },
+      { path: "/users/{id}", label: "User", parent: "/users" },
+    ];
+    const { result, rerender } = renderHook(
+      () => {
+        useBreadcrumb("/users/{id}", "Alice");
+        return useBreadcrumbs();
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider breadcrumbs={list}>{children}</BreadcrumbProvider>
+        ),
+      },
+    );
+    list = [
+      { path: "/people", label: "People" },
+      { path: "/users/{id}", label: "User", parent: "/people" },
+    ];
+    rerender();
+    expect(find(result.current.breadcrumbs, "/users/{id}")).toStrictEqual({
+      path: "/users/{id}",
+      label: "Alice",
+      params: undefined,
+      parent: "/people",
+    });
   });
 
   test("keeps the same functions after a state change", () => {
