@@ -172,49 +172,6 @@ const breadcrumbs: Breadcrumb[] = [
 
 On its own path, a hidden breadcrumb is still the last item of the trail, so the last item is always the current page: `/users` gives Home › Users.
 
-### Breadcrumbs component
-
-`Breadcrumbs` renders the trail for a path without styles, with the markup screen readers expect: a `<nav aria-label="Breadcrumb">` with an ordered list. The current page is the last item, as text with `aria-current="page"`. The other items are links.
-
-```typescript
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Breadcrumbs } from "react-breadcrumble";
-
-export const AppBreadcrumbs = () => {
-  const router = useRouterState();
-
-  return (
-    <Breadcrumbs
-      pathname={router.location.pathname}
-      renderLink={({ href, children }) => (
-        // exact, so TanStack doesn't mark the parents aria-current="page"
-        <Link to={href} activeOptions={{ exact: true }}>
-          {children}
-        </Link>
-      )}
-    />
-  );
-};
-```
-
-For `/users/1`, it renders:
-
-```html
-<nav aria-label="Breadcrumb">
-  <ol>
-    <li><a href="/">Home</a></li>
-    <li><span aria-hidden="true">/</span><a href="/users">Users</a></li>
-    <li>
-      <span aria-hidden="true">/</span><span aria-current="page">Jane</span>
-    </li>
-  </ol>
-</nav>
-```
-
-`renderLink` gets the `href`, the label as `children` and the `breadcrumb`, so it works with any router. The `href` doesn't include the provider's `basePath`, as routers add it themselves. Router links that mark themselves active, like TanStack Router's `Link` or React Router's `NavLink`, also mark the parents active by default, so screen readers announce more than one current page. Make them match the path exactly: `activeOptions={{ exact: true }}` on `Link`, `end` on `NavLink`. Without `renderLink`, a plain `<a>` is rendered, with the `basePath` added. A parent whose path can't be filled in from the current path, like one with `**`, is shown as text. A breadcrumb with an empty label, like one set to `""` while data loads, is left out, so no link is left without a name.
-
-`separator` is shown before each item after the first, and hidden from screen readers. It defaults to `/`. Pass `null` to add it with CSS instead. Other props, like `className` or a translated `aria-label`, are passed to the `nav`.
-
 ### JSON-LD for search engines
 
 `BreadcrumbJsonLd` renders the trail for a path as a [`schema.org/BreadcrumbList`](https://schema.org/BreadcrumbList) in a `<script type="application/ld+json">` element, so search engines can show the trail in results. Pass the site's origin for the absolute URLs. The provider's `basePath` is added to them.

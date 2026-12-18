@@ -7,11 +7,6 @@ export {
 export { BreadcrumbProvider, BreadcrumbContext } from "./BreadcrumbContext";
 export { useBreadcrumb, useBreadcrumbs, useBreadcrumbTrail } from "./hooks";
 export {
-  Breadcrumbs,
-  type BreadcrumbLinkProps,
-  type BreadcrumbsProps,
-} from "./Breadcrumbs";
-export {
   BreadcrumbJsonLd,
   type BreadcrumbJsonLdProps,
 } from "./BreadcrumbJsonLd";
