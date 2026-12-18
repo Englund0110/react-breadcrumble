@@ -1,5 +1,5 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/router-devtools";
+import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Navbar } from "../components/Navbar.tsx";
 import { Breadcrumbs } from "../components/Breadcrumbs.tsx";
 

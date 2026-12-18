@@ -1,29 +1,13 @@
 import { users } from "../data/users";
-import { useEffect } from "react";
-import { useBreadcrumbs } from "react-breadcrumble";
-import {
-  useParams,
-  Link,
-  generatePath,
-  Outlet,
-  useMatch,
-} from "react-router-dom";
+import { useBreadcrumb } from "react-breadcrumble";
+import { useParams, Link, generatePath, Outlet, useMatch } from "react-router";
 
 export default function User() {
   const { userId } = useParams();
-  const { updateBreadcrumb, resetBreadcrumb } = useBreadcrumbs();
-
   const user = users.find((u) => u.id === userId);
 
-  useEffect(() => {
-    updateBreadcrumb("/users/{id}", user?.name ?? "", [
-      { key: "id", value: user?.id ?? "" },
-    ]);
-
-    return () => {
-      resetBreadcrumb("/users/{id}");
-    };
-  }, [user, updateBreadcrumb, resetBreadcrumb]);
+  // Show the user's name in place of "User" while this page is open.
+  useBreadcrumb("/users/{userId}", user?.name ?? "Unknown user");
 
   const isResume = useMatch("/users/:userId/resume");
 

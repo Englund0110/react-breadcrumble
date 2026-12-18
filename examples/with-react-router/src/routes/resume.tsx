@@ -1,5 +1,5 @@
 import { users } from "../data/users";
-import { generatePath, Link, useParams } from "react-router-dom";
+import { generatePath, Link, useParams } from "react-router";
 
 export default function Resume() {
   const { userId } = useParams();
@@ -8,9 +8,9 @@ export default function Resume() {
   return (
     <div>
       <ul>
-        {user?.resume.map((r) => {
-          return <li>{r}</li>;
-        })}
+        {user?.resume.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
       </ul>
       <Link
         to={generatePath("/users/:userId", {
