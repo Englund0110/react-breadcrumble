@@ -1,5 +1,5 @@
-import { users } from '../data/users';
-import { Link } from 'react-router-dom';
+import { users } from "../data/users";
+import { Link } from "react-router-dom";
 
 export default function Users() {
   return (

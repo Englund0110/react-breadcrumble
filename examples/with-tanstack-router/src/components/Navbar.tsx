@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router';
-import reactLogo from '../assets/react.svg';
-import viteLogo from '/vite.svg';
+import { Link } from "@tanstack/react-router";
+import reactLogo from "../assets/react.svg";
+import viteLogo from "/vite.svg";
 
 export const Navbar = () => {
   return (

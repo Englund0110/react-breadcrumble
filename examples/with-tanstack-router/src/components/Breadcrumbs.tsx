@@ -1,5 +1,5 @@
-import { Link, useRouterState } from '@tanstack/react-router';
-import { replacePathParams, useBreadcrumbs } from 'react-breadcrumble';
+import { Link, useRouterState } from "@tanstack/react-router";
+import { replacePathParams, useBreadcrumbs } from "react-breadcrumble";
 
 export const Breadcrumbs = () => {
   const router = useRouterState();

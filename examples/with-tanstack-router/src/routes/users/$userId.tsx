@@ -3,12 +3,12 @@ import {
   Link,
   Outlet,
   useMatchRoute,
-} from '@tanstack/react-router';
-import { useEffect } from 'react';
-import { useBreadcrumbs } from 'react-breadcrumble';
-import { users } from '../../data/users';
+} from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useBreadcrumbs } from "react-breadcrumble";
+import { users } from "../../data/users";
 
-export const Route = createFileRoute('/users/$userId')({
+export const Route = createFileRoute("/users/$userId")({
   loader: async ({ params }) => {
     return users.find((u) => u.id === params.userId);
   },
@@ -20,15 +20,15 @@ function RouteComponent() {
   const matchRoute = useMatchRoute();
   const user = Route.useLoaderData();
 
-  const isResume = matchRoute({ to: '/users/$userId/resume' });
+  const isResume = matchRoute({ to: "/users/$userId/resume" });
 
   useEffect(() => {
-    updateBreadcrumb('/users/{id}', user?.name ?? '', [
-      { key: 'id', value: user?.id ?? '' },
+    updateBreadcrumb("/users/{id}", user?.name ?? "", [
+      { key: "id", value: user?.id ?? "" },
     ]);
 
     return () => {
-      resetBreadcrumb('/users/{id}');
+      resetBreadcrumb("/users/{id}");
     };
   }, [user, updateBreadcrumb, resetBreadcrumb]);
 
@@ -38,7 +38,7 @@ function RouteComponent() {
       {!isResume && (
         <>
           <p>{user?.description}</p>
-          <Link to="/users/$userId/resume" params={{ userId: user?.id ?? '' }}>
+          <Link to="/users/$userId/resume" params={{ userId: user?.id ?? "" }}>
             View resume
           </Link>
           <br />

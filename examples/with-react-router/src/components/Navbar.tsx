@@ -1,6 +1,6 @@
-import { NavLink } from 'react-router-dom';
-import reactLogo from '../assets/react.svg';
-import viteLogo from '/vite.svg';
+import { NavLink } from "react-router-dom";
+import reactLogo from "../assets/react.svg";
+import viteLogo from "/vite.svg";
 
 export const Navbar = () => {
   return (

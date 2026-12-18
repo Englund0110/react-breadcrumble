@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { users } from '../../data/users';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { users } from "../../data/users";
 
-export const Route = createFileRoute('/users/$userId/resume')({
+export const Route = createFileRoute("/users/$userId/resume")({
   loader: async ({ params }) => {
     return users.find((u) => u.id === params.userId);
   },
@@ -18,7 +18,7 @@ function RouteComponent() {
         })}
       </ul>
 
-      <Link to="/users/$userId" params={{ userId: user?.id ?? '' }}>
+      <Link to="/users/$userId" params={{ userId: user?.id ?? "" }}>
         Go back
       </Link>
     </div>

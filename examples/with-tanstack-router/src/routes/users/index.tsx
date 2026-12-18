@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { users } from '../../data/users.ts';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { users } from "../../data/users.ts";
 
-export const Route = createFileRoute('/users/')({
+export const Route = createFileRoute("/users/")({
   component: RouteComponent,
 });
 

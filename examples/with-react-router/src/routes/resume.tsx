@@ -1,5 +1,5 @@
-import { users } from '../data/users';
-import { generatePath, Link, useParams } from 'react-router-dom';
+import { users } from "../data/users";
+import { generatePath, Link, useParams } from "react-router-dom";
 
 export default function Resume() {
   const { userId } = useParams();
@@ -13,8 +13,8 @@ export default function Resume() {
         })}
       </ul>
       <Link
-        to={generatePath('/users/:userId', {
-          userId: user?.id ?? '',
+        to={generatePath("/users/:userId", {
+          userId: user?.id ?? "",
         })}
       >
         Go back

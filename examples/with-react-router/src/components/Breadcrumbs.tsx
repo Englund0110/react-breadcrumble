@@ -1,5 +1,5 @@
-import { replacePathParams, useBreadcrumbs } from 'react-breadcrumble';
-import { Link, useLocation } from 'react-router-dom';
+import { replacePathParams, useBreadcrumbs } from "react-breadcrumble";
+import { Link, useLocation } from "react-router-dom";
 
 export const Breadcrumbs = () => {
   const location = useLocation();

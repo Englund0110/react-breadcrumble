@@ -1,13 +1,13 @@
-import { users } from '../data/users';
-import { useEffect } from 'react';
-import { useBreadcrumbs } from 'react-breadcrumble';
+import { users } from "../data/users";
+import { useEffect } from "react";
+import { useBreadcrumbs } from "react-breadcrumble";
 import {
   useParams,
   Link,
   generatePath,
   Outlet,
   useMatch,
-} from 'react-router-dom';
+} from "react-router-dom";
 
 export default function User() {
   const { userId } = useParams();
@@ -16,16 +16,16 @@ export default function User() {
   const user = users.find((u) => u.id === userId);
 
   useEffect(() => {
-    updateBreadcrumb('/users/{id}', user?.name ?? '', [
-      { key: 'id', value: user?.id ?? '' },
+    updateBreadcrumb("/users/{id}", user?.name ?? "", [
+      { key: "id", value: user?.id ?? "" },
     ]);
 
     return () => {
-      resetBreadcrumb('/users/{id}');
+      resetBreadcrumb("/users/{id}");
     };
   }, [user, updateBreadcrumb, resetBreadcrumb]);
 
-  const isResume = useMatch('/users/:userId/resume');
+  const isResume = useMatch("/users/:userId/resume");
 
   return (
     <div className="card">
@@ -34,8 +34,8 @@ export default function User() {
         <>
           <p>{user?.description}</p>
           <Link
-            to={generatePath('/users/:userId/resume', {
-              userId: user?.id ?? '',
+            to={generatePath("/users/:userId/resume", {
+              userId: user?.id ?? "",
             })}
           >
             View resume
