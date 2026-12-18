@@ -186,7 +186,12 @@ export const AppBreadcrumbs = () => {
   return (
     <Breadcrumbs
       pathname={router.location.pathname}
-      renderLink={({ href, children }) => <Link to={href}>{children}</Link>}
+      renderLink={({ href, children }) => (
+        // exact, so TanStack doesn't mark the parents aria-current="page"
+        <Link to={href} activeOptions={{ exact: true }}>
+          {children}
+        </Link>
+      )}
     />
   );
 };
@@ -206,7 +211,7 @@ For `/users/1`, it renders:
 </nav>
 ```
 
-`renderLink` gets the `href`, the label as `children` and the `breadcrumb`, so it works with any router. The `href` doesn't include the provider's `basePath`, as routers add it themselves. Without `renderLink`, a plain `<a>` is rendered, with the `basePath` added. A parent whose path can't be filled in from the current path, like one with `**`, is shown as text. A breadcrumb with an empty label, like one set to `""` while data loads, is left out, so no link is left without a name.
+`renderLink` gets the `href`, the label as `children` and the `breadcrumb`, so it works with any router. The `href` doesn't include the provider's `basePath`, as routers add it themselves. Router links that mark themselves active, like TanStack Router's `Link` or React Router's `NavLink`, also mark the parents active by default, so screen readers announce more than one current page. Make them match the path exactly: `activeOptions={{ exact: true }}` on `Link`, `end` on `NavLink`. Without `renderLink`, a plain `<a>` is rendered, with the `basePath` added. A parent whose path can't be filled in from the current path, like one with `**`, is shown as text. A breadcrumb with an empty label, like one set to `""` while data loads, is left out, so no link is left without a name.
 
 `separator` is shown before each item after the first, and hidden from screen readers. It defaults to `/`. Pass `null` to add it with CSS instead. Other props, like `className` or a translated `aria-label`, are passed to the `nav`.
 
