@@ -117,19 +117,19 @@ export const buildBreadcrumbTrail = (
 
 /**
  * Method to replace path parameters with actual values.
+ * Every `{name}` in the path is replaced with `params[name]`, so a name used
+ * twice gets the same value twice. Names without a value are left as they are.
  * @param path The path with parameters
- * @param params The parameters to replace
+ * @param params The parameters to replace, by name
  * @returns The path with parameters replaced
  */
 export const replacePathParams = (
   path: string,
-  params?: { key: string; value: string }[],
+  params?: Record<string, string>,
 ): string => {
   if (!params) return path;
 
-  return params.reduce(
-    (transformedPath, param) =>
-      transformedPath.replace(`{${param.key}}`, param.value),
-    path,
+  return path.replace(/\{([^/}]+)\}/g, (token, name: string) =>
+    Object.hasOwn(params, name) ? (params[name] ?? token) : token,
   );
 };

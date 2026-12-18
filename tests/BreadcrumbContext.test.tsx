@@ -71,15 +71,13 @@ describe("BreadcrumbProvider", () => {
     test("changes the label and params of the breadcrumb with that path", () => {
       const { result } = renderBreadcrumbs(definitions);
       act(() =>
-        result.current.updateBreadcrumb("/users/{id}", "Alice", [
-          { key: "id", value: "1" },
-        ]),
+        result.current.updateBreadcrumb("/users/{id}", "Alice", { id: "1" }),
       );
       expect(find(result.current.breadcrumbs, "/users/{id}")).toStrictEqual({
         path: "/users/{id}",
         label: "Alice",
         parent: "/users",
-        params: [{ key: "id", value: "1" }],
+        params: { id: "1" },
       });
     });
 
@@ -112,9 +110,7 @@ describe("BreadcrumbProvider", () => {
     test("restores the breadcrumb passed in", () => {
       const { result } = renderBreadcrumbs(definitions);
       act(() =>
-        result.current.updateBreadcrumb("/users/{id}", "Alice", [
-          { key: "id", value: "1" },
-        ]),
+        result.current.updateBreadcrumb("/users/{id}", "Alice", { id: "1" }),
       );
       act(() => result.current.resetBreadcrumb("/users/{id}"));
       expect(find(result.current.breadcrumbs, "/users/{id}")).toStrictEqual(
@@ -187,13 +183,11 @@ describe("BreadcrumbProvider", () => {
     test("reflects updated labels and params", () => {
       const { result } = renderBreadcrumbs(definitions);
       act(() =>
-        result.current.updateBreadcrumb("/users/{id}", "Alice", [
-          { key: "id", value: "1" },
-        ]),
+        result.current.updateBreadcrumb("/users/{id}", "Alice", { id: "1" }),
       );
       const user = result.current.getBreadcrumbTrail("/users/1").at(-1);
       expect(user?.label).toBe("Alice");
-      expect(user?.params).toStrictEqual([{ key: "id", value: "1" }]);
+      expect(user?.params).toStrictEqual({ id: "1" });
     });
 
     test("uses breadcrumbs set with setBreadcrumbs", () => {

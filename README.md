@@ -93,9 +93,9 @@ function User() {
 
   useEffect(() => {
     // Replace {id} with the user identifier, and replace label with the name of the user.
-    updateBreadcrumb("/users/{id}", user?.name ?? "", [
-      { key: "id", value: user?.id ?? "" },
-    ]);
+    updateBreadcrumb("/users/{id}", user?.name ?? "", {
+      id: user?.id ?? "",
+    });
 
     return () => {
       resetBreadcrumb("/users/{id}");
