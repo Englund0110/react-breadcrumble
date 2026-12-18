@@ -186,6 +186,66 @@ describe("buildBreadcrumbTrail", () => {
     expect(paths(tail)).toStrictEqual(["/tail"]);
     expect(paths(trail)).toStrictEqual(["/", "/users", "/tail"]);
   });
+
+  test("fills params from the path", () => {
+    const list: Breadcrumb[] = [
+      { path: "/users", label: "Users" },
+      { path: "/users/{userId}", label: "User", parent: "/users" },
+      {
+        path: "/users/{userId}/posts",
+        label: "Posts",
+        parent: "/users/{userId}",
+      },
+      {
+        path: "/users/{userId}/posts/{postId}",
+        label: "Post",
+        parent: "/users/{userId}/posts",
+      },
+    ];
+    const trail = buildBreadcrumbTrail("/users/1/posts/2", list);
+    expect(trail.map((b) => b.params)).toStrictEqual([
+      undefined,
+      { userId: "1" },
+      { userId: "1" },
+      { userId: "1", postId: "2" },
+    ]);
+  });
+
+  test("keeps params set on the definition over values from the path", () => {
+    const list: Breadcrumb[] = [
+      { path: "/teams/{teamId}", label: "Team", params: { teamId: "7" } },
+      {
+        path: "/teams/{teamId}/members/{memberId}",
+        label: "Member",
+        parent: "/teams/{teamId}",
+      },
+    ];
+    const trail = buildBreadcrumbTrail("/teams/1/members/2", list);
+    expect(trail.map((b) => b.params)).toStrictEqual([
+      { teamId: "7" },
+      { teamId: "1", memberId: "2" },
+    ]);
+  });
+
+  test("leaves values from the path encoded", () => {
+    const list: Breadcrumb[] = [{ path: "/tags/{tag}", label: "Tag" }];
+    const [tag] = buildBreadcrumbTrail("/tags/a%20b", list);
+    expect(tag?.params).toStrictEqual({ tag: "a%20b" });
+  });
+
+  test("uses the first value for a name used twice", () => {
+    const [user] = buildBreadcrumbTrail("/users/1/posts/2", definitions).slice(
+      2,
+    );
+    expect(user?.params).toStrictEqual({ id: "1" });
+  });
+
+  test("does not change the definitions", () => {
+    const list: Breadcrumb[] = [{ path: "/users/{id}", label: "User" }];
+    const [user] = buildBreadcrumbTrail("/users/1", list);
+    expect(user?.params).toStrictEqual({ id: "1" });
+    expect(list[0]?.params).toBeUndefined();
+  });
 });
 
 describe("replacePathParams", () => {

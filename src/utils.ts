@@ -88,7 +88,61 @@ const findParent = (
   matchBreadcrumbByPath(parent, definitions);
 
 /**
+ * Returns the pattern tokens of a definition path in order, with the name for
+ * a `{param}` and `undefined` for a `*`.
+ */
+const paramNames = (definitionPath: string): (string | undefined)[] =>
+  definitionPath
+    .split(PATTERN_TOKEN)
+    // split() with a capture group puts the tokens at odd indexes
+    .filter((_, index) => index % 2 === 1)
+    .map((token) => (token === "*" ? undefined : token.slice(1, -1)));
+
+/**
+ * Reads the `{param}` values from a path, by name, using the definition path
+ * it matched. If a name is used twice, the first value is kept.
+ * Values are kept as they are in the path, without decoding.
+ */
+const readPathParams = (
+  path: string,
+  definitionPath: string,
+): Record<string, string> => {
+  const params: Record<string, string> = {};
+  const values = toRegExp(definitionPath).exec(path)?.slice(1) ?? [];
+  paramNames(definitionPath).forEach((name, index) => {
+    const value = values[index];
+    if (name === undefined || value === undefined) return;
+    if (!Object.hasOwn(params, name)) params[name] = value;
+  });
+  return params;
+};
+
+/**
+ * Gives a breadcrumb the values from `pathParams` for the `{param}` names in
+ * its path. Params already set on the breadcrumb take precedence.
+ * Returns the breadcrumb itself if there is nothing to fill in.
+ */
+const fillParams = (
+  breadcrumb: Breadcrumb,
+  pathParams: Record<string, string>,
+): Breadcrumb => {
+  const filled: Record<string, string> = {};
+  for (const name of paramNames(breadcrumb.path)) {
+    if (name !== undefined && Object.hasOwn(pathParams, name)) {
+      filled[name] = pathParams[name] ?? "";
+    }
+  }
+  if (Object.keys(filled).length === 0) return breadcrumb;
+  return { ...breadcrumb, params: { ...filled, ...breadcrumb.params } };
+};
+
+/**
  * Method to build the breadcrumb trail for a given path.
+ * Each breadcrumb in the trail gets `params` filled in from the path, by name,
+ * so `/users/{id}` gets `{ id: "1" }` for `/users/1/posts`. Params already set
+ * on a breadcrumb take precedence. Use unique names in a definition path,
+ * like `/users/{userId}/posts/{postId}`: of a name used twice, only the first
+ * value is read.
  * Stops if the parents form a loop, and returns the trail built so far.
  * @param currentPath The current path
  * @param definitions The list of breadcrumb definitions
@@ -104,9 +158,10 @@ export const buildBreadcrumbTrail = (
   const visited = new Set<Breadcrumb>();
 
   let current = matchBreadcrumbByPath(currentPath, definitions);
+  const pathParams = current ? readPathParams(currentPath, current.path) : {};
   while (current && !visited.has(current)) {
     visited.add(current);
-    result.unshift(current);
+    result.unshift(fillParams(current, pathParams));
     current = current.parent
       ? findParent(current.parent, definitions)
       : undefined;
