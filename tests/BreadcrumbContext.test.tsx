@@ -7,13 +7,17 @@ import {
   screen,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { BreadcrumbProvider } from "../src/BreadcrumbContext";
 import { useBreadcrumbs } from "../src/hooks";
 import type { Breadcrumb } from "../src/types";
 import { definitions, paths } from "./fixtures";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const renderBreadcrumbs = (breadcrumbs?: Breadcrumb[]) =>
   renderHook(() => useBreadcrumbs(), {
@@ -26,6 +30,24 @@ const renderBreadcrumbs = (breadcrumbs?: Breadcrumb[]) =>
         <BreadcrumbProvider>{children}</BreadcrumbProvider>
       ),
   });
+
+/** Renders the provider with a list that `setList` replaces, as a parent would. */
+const renderChangingBreadcrumbs = (initial: Breadcrumb[]) => {
+  let list = initial;
+  const rendered = renderHook(() => useBreadcrumbs(), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <BreadcrumbProvider breadcrumbs={list}>{children}</BreadcrumbProvider>
+    ),
+  });
+  const setList = (next: Breadcrumb[]) => {
+    list = next;
+    rendered.rerender();
+  };
+  return { ...rendered, setList };
+};
+
+const mockWarn = () =>
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
 const find = (list: Breadcrumb[], path: string) =>
   list.find((b) => b.path === path);
@@ -55,6 +77,64 @@ describe("BreadcrumbProvider", () => {
     const before = result.current;
     rerender();
     expect(result.current).toBe(before);
+  });
+
+  test("follows changes to the breadcrumbs passed in", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+      { path: "/b", label: "B" },
+    ]);
+    setList([
+      { path: "/a", label: "New A" },
+      { path: "/c", label: "C" },
+    ]);
+    expect(result.current.breadcrumbs).toStrictEqual([
+      { path: "/a", label: "New A" },
+      { path: "/c", label: "C" },
+    ]);
+  });
+
+  test("keeps updated labels and params for paths that still exist", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.updateBreadcrumb("/a", "Updated", { id: "1" }));
+    setList([{ path: "/a", label: "New A", parent: "/" }]);
+    expect(find(result.current.breadcrumbs, "/a")).toStrictEqual({
+      path: "/a",
+      label: "Updated",
+      params: { id: "1" },
+      parent: "/",
+    });
+  });
+
+  test("drops updated labels for paths that were removed", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.updateBreadcrumb("/a", "Updated"));
+    setList([]);
+    setList([{ path: "/a", label: "A" }]);
+    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("A");
+  });
+
+  test("uses the new definition after a reset", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.updateBreadcrumb("/a", "Updated"));
+    act(() => result.current.resetBreadcrumb("/a"));
+    setList([{ path: "/a", label: "New A" }]);
+    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("New A");
+  });
+
+  test("replaces breadcrumbs set with setBreadcrumbs when the breadcrumbs passed in change", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
+    setList([{ path: "/b", label: "B" }]);
+    expect(paths(result.current.breadcrumbs)).toStrictEqual(["/b"]);
   });
 
   test("keeps the same functions after a state change", () => {
@@ -93,9 +173,33 @@ describe("BreadcrumbProvider", () => {
     });
 
     test("changes nothing for a path without a definition", () => {
+      mockWarn();
       const { result } = renderBreadcrumbs(definitions);
       act(() => result.current.updateBreadcrumb("/missing", "Missing"));
       expect(result.current.breadcrumbs).toStrictEqual(definitions);
+    });
+
+    test("warns in development for a path without a definition", () => {
+      const warn = mockWarn();
+      const { result } = renderBreadcrumbs(definitions);
+      act(() => result.current.updateBreadcrumb("/missing", "Missing"));
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0]?.[0]).toContain("/missing");
+    });
+
+    test("does not warn for a path with a definition", () => {
+      const warn = mockWarn();
+      const { result } = renderBreadcrumbs(definitions);
+      act(() => result.current.updateBreadcrumb("/users/{id}", "Alice"));
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    test("does not warn in production", () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const warn = mockWarn();
+      const { result } = renderBreadcrumbs(definitions);
+      act(() => result.current.updateBreadcrumb("/missing", "Missing"));
+      expect(warn).not.toHaveBeenCalled();
     });
 
     test("does not change the breadcrumbs passed in", () => {

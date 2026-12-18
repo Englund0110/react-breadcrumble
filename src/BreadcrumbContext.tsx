@@ -7,6 +7,31 @@ import {
 } from "./types";
 import { buildBreadcrumbTrail, stripBasePath } from "./utils";
 
+// Replaced by bundlers. Undefined in a browser without a bundler.
+declare const process: { env: { NODE_ENV?: string } } | undefined;
+
+const isDevelopment = () =>
+  typeof process !== "undefined" && process.env.NODE_ENV !== "production";
+
+/**
+ * Applies a new list of definitions to the current state. A breadcrumb changed
+ * with `updateBreadcrumb` keeps its label and params if its path is still in
+ * the new list. All other breadcrumbs come from the new list.
+ */
+const syncBreadcrumbs = (
+  previous: Breadcrumb[],
+  next: Breadcrumb[],
+  current: Breadcrumb[],
+): Breadcrumb[] =>
+  next.map((definition) => {
+    const before = previous.find((b) => b.path === definition.path);
+    const now = current.find((b) => b.path === definition.path);
+    // State holds the definition itself until the breadcrumb is updated
+    return before && now && now !== before
+      ? { ...definition, label: now.label, params: now.params }
+      : definition;
+  });
+
 export const BreadcrumbContext = createContext<
   BreadcrumbContextType | undefined
 >(undefined);
@@ -20,6 +45,19 @@ export const BreadcrumbProvider = ({
     initialBreadcrumbs || [],
   );
 
+  // Follow changes to the breadcrumbs prop, adjusting state during render
+  const [previousInitial, setPreviousInitial] = useState(initialBreadcrumbs);
+  if (initialBreadcrumbs !== previousInitial) {
+    setPreviousInitial(initialBreadcrumbs);
+    setBreadcrumbs(
+      syncBreadcrumbs(
+        previousInitial || [],
+        initialBreadcrumbs || [],
+        breadcrumbs,
+      ),
+    );
+  }
+
   /**
    * Method to update a breadcrumb's label and parameters.
    */
@@ -29,11 +67,16 @@ export const BreadcrumbProvider = ({
       newLabel: BreadcrumbLabel,
       params?: Record<string, string> | undefined,
     ) => {
-      setBreadcrumbs((prevBreadcrumbs) =>
-        prevBreadcrumbs.map((b): Breadcrumb =>
+      setBreadcrumbs((prevBreadcrumbs) => {
+        if (isDevelopment() && !prevBreadcrumbs.some((b) => b.path === path)) {
+          console.warn(
+            `react-breadcrumble: updateBreadcrumb("${path}") changed nothing, because no breadcrumb has that path.`,
+          );
+        }
+        return prevBreadcrumbs.map((b): Breadcrumb =>
           b.path === path ? { ...b, label: newLabel, params } : b,
-        ),
-      );
+        );
+      });
     },
     [],
   );
