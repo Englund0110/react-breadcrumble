@@ -1,2 +1,2 @@
 minimumReleaseAgeExclude:
-  - react-breadcrumble@3.0.1-alpha1
+  - react-breadcrumble@3.0.1-alpha1 || 3.0.1-alpha2
