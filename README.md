@@ -85,26 +85,16 @@ Params are filled in by name, so use a name only once in a definition path: `/us
 
 ### Update breadcrumb dynamically
 
-To update a breadcrumb label based on external data (e.g., user details), use the `updateBreadcrumb` function. This allows you to modify the breadcrumb trail dynamically. Use `resetBreadcrumb` to reset the value back to its initial state.
-
-Params passed to `updateBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work.
+To update a breadcrumb label based on external data (e.g., user details), use the `useBreadcrumb` hook. It sets the label while the component is mounted, updates it when the label or params change, and resets the breadcrumb to its initial state on unmount.
 
 ```typescript
 // User.tsx
 function User() {
   const { userId } = Route.useParams();
-  const { updateBreadcrumb, resetBreadcrumb } = useBreadcrumbs();
-
   const user = users.find((u) => u.id === userId);
 
-  useEffect(() => {
-    // Replace the label with the name of the user. {id} comes from the path.
-    updateBreadcrumb("/users/{id}", user?.name ?? "");
-
-    return () => {
-      resetBreadcrumb("/users/{id}");
-    };
-  }, [user, updateBreadcrumb, resetBreadcrumb]);
+  // Replace the label with the name of the user. {id} comes from the path.
+  useBreadcrumb("/users/{id}", user?.name ?? "");
 
   return (
     <>
@@ -114,3 +104,11 @@ function User() {
   );
 }
 ```
+
+Params passed to `useBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work. They are compared by value, so a new object on each render is fine:
+
+```typescript
+useBreadcrumb("/users/{id}", user?.name ?? "", { id: userId });
+```
+
+For more control, use `updateBreadcrumb` and `resetBreadcrumb` from `useBreadcrumbs` directly. `useBreadcrumb` calls them in a `useEffect`.
