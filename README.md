@@ -63,17 +63,24 @@ export const Breadcrumbs = () => {
 
   return (
     <ul className="breadcrumb">
-      {trail.map((breadcrumb, index) => (
-        <li key={index}>
-          {trail.length === index + 1 ? (
-            breadcrumb.label
-          ) : (
-            <Link to={replacePathParams(breadcrumb.path, breadcrumb.params)}>
-              {breadcrumb.label}
-            </Link>
-          )}
-        </li>
-      ))}
+      {trail.map((breadcrumb, index) => {
+        const label =
+          typeof breadcrumb.label === "function"
+            ? breadcrumb.label(breadcrumb.params ?? {})
+            : breadcrumb.label;
+
+        return (
+          <li key={index}>
+            {trail.length === index + 1 ? (
+              label
+            ) : (
+              <Link to={replacePathParams(breadcrumb.path, breadcrumb.params)}>
+                {label}
+              </Link>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 };
@@ -82,6 +89,19 @@ export const Breadcrumbs = () => {
 `getBreadcrumbTrail` fills in `params` for each breadcrumb in the trail from the current path. For `/users/123/posts`, the `/users/{id}` breadcrumb gets `{ id: "123" }`, so `replacePathParams` gives `/users/123`. Values are taken from the path as they are, without decoding.
 
 Params are filled in by name, so use a name only once in a definition path: `/users/{userId}/posts/{postId}`, not `/users/{id}/posts/{id}`. Of a name used twice, only the first value is read.
+
+### Function labels
+
+A label can be a function of the breadcrumb's params. It returns a `ReactNode`, so it can return a string or an element:
+
+```typescript
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Users", path: "/users" },
+  { label: ({ id }) => `User ${id}`, path: "/users/{id}", parent: "/users" },
+];
+```
+
+`getBreadcrumbTrail` keeps the function in `label`. Call it with `breadcrumb.params` when rendering, as the `Breadcrumbs` component above does. For `/users/123`, the label above gives `User 123`.
 
 ### Update breadcrumb dynamically
 

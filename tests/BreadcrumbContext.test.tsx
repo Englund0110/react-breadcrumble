@@ -205,6 +205,15 @@ describe("BreadcrumbProvider", () => {
       });
     });
 
+    test("keeps a function label set with updateBreadcrumb", () => {
+      const { result } = renderBreadcrumbs(definitions);
+      const label = ({ id }: Record<string, string>) => `User ${id}`;
+      act(() => result.current.updateBreadcrumb("/users/{id}", label));
+      const user = result.current.getBreadcrumbTrail("/users/1").at(-1);
+      expect(user?.label).toBe(label);
+      expect(user?.params).toStrictEqual({ id: "1" });
+    });
+
     test("keeps updated params over values from the path", () => {
       const { result } = renderBreadcrumbs(definitions);
       act(() =>
