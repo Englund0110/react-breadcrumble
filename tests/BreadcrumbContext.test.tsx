@@ -236,5 +236,22 @@ describe("BreadcrumbProvider", () => {
         "/new",
       ]);
     });
+
+    test.each([
+      { path: "/app/users/1", expected: ["/", "/users", "/users/{id}"] },
+      { path: "/app", expected: ["/"] },
+      { path: "/users/1", expected: [] },
+    ])("strips the base path from $path", ({ path, expected }) => {
+      const { result } = renderHook(() => useBreadcrumbs(), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider breadcrumbs={definitions} basePath="/app">
+            {children}
+          </BreadcrumbProvider>
+        ),
+      });
+      expect(paths(result.current.getBreadcrumbTrail(path))).toStrictEqual(
+        expected,
+      );
+    });
   });
 });

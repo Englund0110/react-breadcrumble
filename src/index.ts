@@ -10,4 +10,5 @@ export {
   matchBreadcrumbByPath,
   buildBreadcrumbTrail,
   replacePathParams,
+  stripBasePath,
 } from "./utils";

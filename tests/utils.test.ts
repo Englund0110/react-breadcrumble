@@ -3,6 +3,7 @@ import {
   buildBreadcrumbTrail,
   matchBreadcrumbByPath,
   replacePathParams,
+  stripBasePath,
 } from "../src/utils";
 import type { Breadcrumb } from "../src/types";
 import { definitions, paths } from "./fixtures";
@@ -100,6 +101,96 @@ describe("matchBreadcrumbByPath", () => {
       expect(matchBreadcrumbByPath(path, list) !== undefined).toBe(matches);
     },
   );
+  test.each([
+    { definition: "/users", path: "/users/" },
+    { definition: "/users/", path: "/users" },
+    { definition: "/users/{id}", path: "/users/1/" },
+    { definition: "/users/{id}", path: "/users/1//" },
+    { definition: "/docs/**", path: "/docs/a/b/" },
+  ])(
+    "ignores a trailing slash: $definition matches $path",
+    ({ definition, path }) => {
+      const list: Breadcrumb[] = [{ path: definition, label: "X" }];
+      expect(matchBreadcrumbByPath(path, list)?.path).toBe(definition);
+    },
+  );
+
+  test.each([
+    { path: "/docs/a", matches: true },
+    { path: "/docs/a/b", matches: true },
+    { path: "/docs/a/b/c", matches: true },
+    { path: "/docs", matches: false },
+    { path: "/docsa/b", matches: false },
+  ])(
+    "matches one or more segments with **: /docs/** matches $path is $matches",
+    ({ path, matches }) => {
+      const list: Breadcrumb[] = [{ path: "/docs/**", label: "Docs" }];
+      expect(matchBreadcrumbByPath(path, list) !== undefined).toBe(matches);
+    },
+  );
+
+  test.each([
+    { path: "/docs/a/edit", matches: true },
+    { path: "/docs/a/b/edit", matches: true },
+    { path: "/docs/edit", matches: false },
+    { path: "/docs/a/b", matches: false },
+  ])(
+    "matches ** in the middle of a path: /docs/**/edit matches $path is $matches",
+    ({ path, matches }) => {
+      const list: Breadcrumb[] = [{ path: "/docs/**/edit", label: "Edit" }];
+      expect(matchBreadcrumbByPath(path, list) !== undefined).toBe(matches);
+    },
+  );
+
+  test.each([
+    {
+      name: "* beats **",
+      definitions: ["/docs/**", "/docs/*"],
+      path: "/docs/a",
+      expected: "/docs/*",
+    },
+    {
+      name: "** still matches more segments",
+      definitions: ["/docs/**", "/docs/*"],
+      path: "/docs/a/b",
+      expected: "/docs/**",
+    },
+    {
+      name: "a static segment after * beats **",
+      definitions: ["/docs/**", "/docs/*/edit"],
+      path: "/docs/a/edit",
+      expected: "/docs/*/edit",
+    },
+  ])("$name, whatever the order", ({ definitions, path, expected }) => {
+    const list = definitions.map((p) => ({ path: p, label: p }));
+    expect(matchBreadcrumbByPath(path, list)?.path).toBe(expected);
+    expect(matchBreadcrumbByPath(path, list.toReversed())?.path).toBe(expected);
+  });
+});
+
+describe("stripBasePath", () => {
+  test.each([
+    { path: "/app/users", basePath: "/app", expected: "/users" },
+    { path: "/app/users", basePath: "/app/", expected: "/users" },
+    { path: "/app", basePath: "/app", expected: "/" },
+    { path: "/app/", basePath: "/app", expected: "/" },
+    { path: "/a/b/users", basePath: "/a/b", expected: "/users" },
+    { path: "/users", basePath: "", expected: "/users" },
+    { path: "/users", basePath: "/", expected: "/users" },
+  ])(
+    "strips $basePath from $path as $expected",
+    ({ path, basePath, expected }) => {
+      expect(stripBasePath(path, basePath)).toBe(expected);
+    },
+  );
+
+  test.each([
+    { path: "/users", basePath: "/app" },
+    { path: "/application/users", basePath: "/app" },
+    { path: "/", basePath: "/app" },
+  ])("returns undefined for $path outside $basePath", ({ path, basePath }) => {
+    expect(stripBasePath(path, basePath)).toBeUndefined();
+  });
 });
 
 describe("buildBreadcrumbTrail", () => {
@@ -249,6 +340,28 @@ describe("buildBreadcrumbTrail", () => {
     const user = buildBreadcrumbTrail("/users/1", list).at(-1);
     expect(user?.label).toBe(label);
     expect(label(user?.params ?? {})).toBe("User 1");
+  });
+
+  test("builds the trail for a path with a trailing slash", () => {
+    expect(paths(buildBreadcrumbTrail("/users/1/", definitions))).toStrictEqual(
+      ["/", "/users", "/users/{id}"],
+    );
+  });
+
+  test("fills params around a **", () => {
+    const list: Breadcrumb[] = [
+      { path: "/repos/{repo}", label: "Repo" },
+      {
+        path: "/repos/{repo}/**/{file}.md",
+        label: "File",
+        parent: "/repos/{repo}",
+      },
+    ];
+    const trail = buildBreadcrumbTrail("/repos/abc/docs/guides/intro.md", list);
+    expect(trail.map((b) => b.params)).toStrictEqual([
+      { repo: "abc" },
+      { repo: "abc", file: "intro" },
+    ]);
   });
 
   test("does not change the definitions", () => {

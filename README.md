@@ -90,6 +90,26 @@ export const Breadcrumbs = () => {
 
 Params are filled in by name, so use a name only once in a definition path: `/users/{userId}/posts/{postId}`, not `/users/{id}/posts/{id}`. Of a name used twice, only the first value is read.
 
+### Path patterns
+
+| Pattern   | Matches                    | Example                                          |
+| --------- | -------------------------- | ------------------------------------------------ |
+| `{param}` | One segment, read as param | `/users/{id}` matches `/users/1`                 |
+| `*`       | One segment                | `/docs/*` matches `/docs/intro`                  |
+| `**`      | One or more segments       | `/docs/**` matches `/docs/intro` and `/docs/a/b` |
+
+Trailing slashes are ignored, so `/users/` matches `/users`. If several definitions match, the most specific one wins: a static segment beats `{param}`, which beats `*`, which beats `**`.
+
+### Base path
+
+For an app served under a subpath, pass `basePath` to the provider. It is removed from the path before matching, so the definitions are written without it. A path outside the base path gives an empty trail.
+
+```typescript
+<BreadcrumbProvider breadcrumbs={breadcrumbs} basePath="/app">
+```
+
+`getBreadcrumbTrail("/app/users/1")` then matches `/users/{id}`. The paths in the trail don't include the base path. Routers like React Router and TanStack Router add it to links themselves, given the same base path. Without the provider, use `stripBasePath(path, "/app")`.
+
 ### Function labels
 
 A label can be a function of the breadcrumb's params. It returns a `ReactNode`, so it can return a string or an element:
