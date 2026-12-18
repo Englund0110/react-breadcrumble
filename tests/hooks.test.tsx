@@ -58,7 +58,6 @@ describe("useBreadcrumbs", () => {
   test("returns a value provided directly through BreadcrumbContext", () => {
     const value = {
       breadcrumbs: [],
-      setBreadcrumbs: () => undefined,
       updateBreadcrumb: () => undefined,
       resetBreadcrumb: () => undefined,
       getBreadcrumbTrail: () => [],
@@ -76,7 +75,6 @@ describe("useBreadcrumbs", () => {
   test("returns a typed value provided directly through BreadcrumbContext", () => {
     const value: BreadcrumbContextType<{ icon: string }> = {
       breadcrumbs: [{ path: "/", label: "Home", meta: { icon: "home" } }],
-      setBreadcrumbs: () => undefined,
       updateBreadcrumb: () => undefined,
       resetBreadcrumb: () => undefined,
       getBreadcrumbTrail: () => [],
@@ -125,7 +123,6 @@ const renderUseBreadcrumb = (initialProps: UseBreadcrumbProps) =>
 const renderWithMockContext = (initialProps: UseBreadcrumbProps) => {
   const value: BreadcrumbContextType = {
     breadcrumbs: [],
-    setBreadcrumbs: vi.fn(),
     updateBreadcrumb: vi.fn(),
     resetBreadcrumb: vi.fn(),
     getBreadcrumbTrail: vi.fn(() => []),
@@ -286,7 +283,6 @@ describe("useBreadcrumbTrail", () => {
     const getBreadcrumbTrail = vi.fn(() => []);
     const value: BreadcrumbContextType = {
       breadcrumbs: [],
-      setBreadcrumbs: () => undefined,
       updateBreadcrumb: () => undefined,
       resetBreadcrumb: () => undefined,
       getBreadcrumbTrail,

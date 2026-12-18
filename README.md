@@ -76,19 +76,19 @@ On `/users/1` this renders Home › Users › User. Any router works, as long as
 
 ## API
 
-| Export                                                   | What it does                                                                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `BreadcrumbProvider`                                     | Holds the definitions (`breadcrumbs`) and an optional `basePath`. Follows changes to the list.                                     |
-| `useBreadcrumbTrail(pathname)`                           | The trail for a path, from the root to the current page, with `params` filled in. Memoized.                                        |
-| `useBreadcrumb(path, label, params?)`                    | Sets a breadcrumb's label while the component is mounted, and resets it on unmount.                                                |
-| `useBreadcrumbs()`                                       | Returns the context with `breadcrumbs`, `setBreadcrumbs`, `updateBreadcrumb`, `resetBreadcrumb`, `getBreadcrumbTrail`, `basePath`. |
-| `BreadcrumbJsonLd`                                       | Renders the trail as a `schema.org/BreadcrumbList` for search engines.                                                             |
-| `buildBreadcrumbJsonLd(trail, options)`                  | The `BreadcrumbList` object, to render yourself.                                                                                   |
-| `buildBreadcrumbTrail(currentPath, definitions, trail?)` | Builds a trail without the provider.                                                                                               |
-| `matchBreadcrumbByPath(path, definitions)`               | The most specific definition that matches a path, or `undefined`.                                                                  |
-| `replacePathParams(path, params?)`                       | Fills `{name}` in a path, so `/users/{id}` with `{ id: "1" }` gives `/users/1`.                                                    |
-| `stripBasePath(path, basePath)`                          | Removes a base path, so `/app/users` with `/app` gives `/users`.                                                                   |
-| `BreadcrumbContext`                                      | The React context behind the hooks.                                                                                                |
+| Export                                                   | What it does                                                                                                     |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `BreadcrumbProvider`                                     | Holds the definitions (`breadcrumbs`) and an optional `basePath`. Follows changes to the list.                   |
+| `useBreadcrumbTrail(pathname)`                           | The trail for a path, from the root to the current page, with `params` filled in. Memoized.                      |
+| `useBreadcrumb(path, label, params?)`                    | Sets a breadcrumb's label while the component is mounted, and resets it on unmount.                              |
+| `useBreadcrumbs()`                                       | Returns the context with `breadcrumbs`, `updateBreadcrumb`, `resetBreadcrumb`, `getBreadcrumbTrail`, `basePath`. |
+| `BreadcrumbJsonLd`                                       | Renders the trail as a `schema.org/BreadcrumbList` for search engines.                                           |
+| `buildBreadcrumbJsonLd(trail, options)`                  | The `BreadcrumbList` object, to render yourself.                                                                 |
+| `buildBreadcrumbTrail(currentPath, definitions, trail?)` | Builds a trail without the provider.                                                                             |
+| `matchBreadcrumbByPath(path, definitions)`               | The most specific definition that matches a path, or `undefined`.                                                |
+| `replacePathParams(path, params?)`                       | Fills `{name}` in a path, so `/users/{id}` with `{ id: "1" }` gives `/users/1`.                                  |
+| `stripBasePath(path, basePath)`                          | Removes a base path, so `/app/users` with `/app` gives `/users`.                                                 |
+| `BreadcrumbContext`                                      | The React context behind the hooks.                                                                              |
 
 ## Path patterns
 

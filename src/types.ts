@@ -31,26 +31,10 @@ export interface Breadcrumb<TMeta = unknown> {
 }
 
 /**
- * A new list of breadcrumbs, or a function that gets the current list and
- * returns the new one, like React's `SetStateAction`.
- *
- * Methods are checked bivariantly, so with `setBreadcrumbs` as a method and
- * the function written as one, a `BreadcrumbContextType<TMeta>` can be used
- * where a `BreadcrumbContextType` is expected. React's own types use the
- * same pattern for event handlers.
- */
-type BreadcrumbsAction<TMeta> =
-  | Breadcrumb<TMeta>[]
-  | {
-      bivarianceHack(breadcrumbs: Breadcrumb<TMeta>[]): Breadcrumb<TMeta>[];
-    }["bivarianceHack"];
-
-/**
  * Type for the Breadcrumb Context.
  */
 export interface BreadcrumbContextType<TMeta = unknown> {
   breadcrumbs: Breadcrumb<TMeta>[];
-  setBreadcrumbs(action: BreadcrumbsAction<TMeta>): void;
   updateBreadcrumb: (
     path: string,
     newLabel: BreadcrumbLabel,

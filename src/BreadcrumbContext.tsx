@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useMemo,
-  useState,
-  type SetStateAction,
-} from "react";
+import { createContext, useCallback, useMemo, useState } from "react";
 import {
   type Breadcrumb,
   type BreadcrumbContextType,
@@ -117,30 +111,6 @@ export const BreadcrumbProvider = <TMeta,>({
   }
 
   /**
-   * Method to replace all breadcrumbs. They are replaced again when the
-   * breadcrumbs prop changes, with the changes from `updateBreadcrumb` applied.
-   * A change whose label or params the new list replaces is dropped.
-   */
-  const setBreadcrumbs = useCallback((action: SetStateAction<Breadcrumb[]>) => {
-    setState((prev) => {
-      const breadcrumbs =
-        typeof action === "function" ? action(prev.breadcrumbs) : action;
-      const updates = new Map(prev.updates);
-      for (const [path, update] of prev.updates) {
-        const breadcrumb = breadcrumbs.find((b) => b.path === path);
-        if (
-          breadcrumb &&
-          (breadcrumb.label !== update.label ||
-            !sameParams(breadcrumb.params, update.params))
-        ) {
-          updates.delete(path);
-        }
-      }
-      return { ...prev, breadcrumbs, updates };
-    });
-  }, []);
-
-  /**
    * Method to update a breadcrumb's label and parameters.
    */
   const updateBreadcrumb = useCallback(
@@ -206,7 +176,6 @@ export const BreadcrumbProvider = <TMeta,>({
   const value = useMemo(
     () => ({
       breadcrumbs,
-      setBreadcrumbs,
       updateBreadcrumb,
       resetBreadcrumb,
       getBreadcrumbTrail,
