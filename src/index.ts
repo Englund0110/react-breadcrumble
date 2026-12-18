@@ -4,7 +4,7 @@ export {
   type BreadcrumbProviderProps,
 } from "./types";
 export { BreadcrumbProvider, BreadcrumbContext } from "./BreadcrumbContext";
-export { useBreadcrumbs } from "./hooks";
+export { useBreadcrumb, useBreadcrumbs } from "./hooks";
 export {
   matchBreadcrumbByPath,
   buildBreadcrumbTrail,
