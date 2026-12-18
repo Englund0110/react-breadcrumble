@@ -4,7 +4,7 @@
 export interface Breadcrumb {
   label: string;
   path: string;
-  params?: { key: string; value: string }[] | undefined;
+  params?: Record<string, string> | undefined;
   parent?: string | undefined;
 }
 
@@ -17,7 +17,7 @@ export interface BreadcrumbContextType {
   updateBreadcrumb: (
     path: string,
     newLabel: string,
-    params?: { key: string; value: string }[],
+    params?: Record<string, string>,
   ) => void;
   resetBreadcrumb: (path: string) => void;
   getBreadcrumbTrail: (currentPath: string) => Breadcrumb[];

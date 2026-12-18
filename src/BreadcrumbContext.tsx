@@ -25,7 +25,7 @@ export const BreadcrumbProvider = ({
     (
       path: string,
       newLabel: string,
-      params?: { key: string; value: string }[] | undefined,
+      params?: Record<string, string> | undefined,
     ) => {
       setBreadcrumbs((prevBreadcrumbs) =>
         prevBreadcrumbs.map((b): Breadcrumb =>

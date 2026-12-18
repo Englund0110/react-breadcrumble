@@ -191,29 +191,29 @@ describe("buildBreadcrumbTrail", () => {
 describe("replacePathParams", () => {
   test.each([
     { path: "/users", params: undefined, expected: "/users" },
-    { path: "/users", params: [], expected: "/users" },
-    {
-      path: "/users/{id}",
-      params: [{ key: "other", value: "1" }],
-      expected: "/users/{id}",
-    },
-    {
-      path: "/users/{id}",
-      params: [{ key: "id", value: "1" }],
-      expected: "/users/1",
-    },
+    { path: "/users", params: {}, expected: "/users" },
+    { path: "/users/{id}", params: { other: "1" }, expected: "/users/{id}" },
+    { path: "/users/{id}", params: { id: "1" }, expected: "/users/1" },
     {
       path: "/users/{id}/posts",
-      params: [{ key: "id", value: "1" }],
+      params: { id: "1" },
       expected: "/users/1/posts",
     },
     {
-      path: "/users/{id}/posts/{id}",
-      params: [
-        { key: "id", value: "1" },
-        { key: "id", value: "2" },
-      ],
+      path: "/users/{userId}/posts/{postId}",
+      params: { userId: "1", postId: "2" },
       expected: "/users/1/posts/2",
+    },
+    {
+      path: "/users/{id}/posts/{id}",
+      params: { id: "1" },
+      expected: "/users/1/posts/1",
+    },
+    { path: "/files/{name}", params: { name: "$&" }, expected: "/files/$&" },
+    {
+      path: "/users/{constructor}",
+      params: {},
+      expected: "/users/{constructor}",
     },
   ])(
     "replaces $path with $params as $expected",
