@@ -131,8 +131,8 @@ const resolvePath = (
 /** True if `origin` is an absolute URL, like `https://example.com`. */
 const isAbsoluteUrl = (origin: string): boolean => {
   try {
-    new URL(origin);
-    return true;
+    // `localhost:3000` parses with `localhost:` as the scheme, but has no origin
+    return new URL(origin).origin !== "null";
   } catch {
     return false;
   }
