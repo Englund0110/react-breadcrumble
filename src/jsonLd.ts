@@ -99,9 +99,10 @@ const hasUnfilledParam = (
  * with `*`, `**` or a `{param}` without a value is taken from the current
  * path: the segments a parent's path matches when it has only `*`. The
  * current page always gets the current path, when there is one. Undefined if
- * that fails.
+ * that fails. Also used by `Breadcrumbs` for its links; not exported from the
+ * package.
  */
-const resolvePath = (
+export const resolvePath = (
   breadcrumb: Breadcrumb<unknown>,
   currentPath: string | undefined,
   isCurrentPage: boolean,
