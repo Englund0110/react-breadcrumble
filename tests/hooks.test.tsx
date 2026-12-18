@@ -68,6 +68,24 @@ describe("useBreadcrumbs", () => {
     });
     expect(result.current).toBe(value);
   });
+
+  test("returns a typed value provided directly through BreadcrumbContext", () => {
+    const value: BreadcrumbContextType<{ icon: string }> = {
+      breadcrumbs: [{ path: "/", label: "Home", meta: { icon: "home" } }],
+      setBreadcrumbs: () => undefined,
+      updateBreadcrumb: () => undefined,
+      resetBreadcrumb: () => undefined,
+      getBreadcrumbTrail: () => [],
+    };
+    const { result } = renderHook(() => useBreadcrumbs<{ icon: string }>(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <BreadcrumbContext.Provider value={value}>
+          {children}
+        </BreadcrumbContext.Provider>
+      ),
+    });
+    expect(result.current).toBe(value);
+  });
 });
 
 interface UseBreadcrumbProps {

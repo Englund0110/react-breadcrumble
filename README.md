@@ -149,6 +149,15 @@ const { getBreadcrumbTrail } = useBreadcrumbs<Meta>();
 
 `useBreadcrumbs<Meta>()` doesn't check the type: it must match the `meta` of the breadcrumbs passed to the provider.
 
+The provider compares `meta` one level deep. A string like the icon name above can be written inline. A value that is new on each render, like an element (`icon: <UsersIcon />`), an array or a nested object, makes the list look changed on every render, so the provider replaces breadcrumbs set with `setBreadcrumbs` each time. Define such a list outside the component, or wrap it in `useMemo`:
+
+```typescript
+const breadcrumbs = useMemo<Breadcrumb<{ icon: ReactNode }>[]>(
+  () => [{ label: "Users", path: "/users", meta: { icon: <UsersIcon /> } }],
+  [],
+);
+```
+
 ### Hidden breadcrumbs
 
 A breadcrumb with `hidden: true` is left out of the trail of its children, but it still links them to its parent. With the list below, `/users/1` gives the trail Home › User:
