@@ -1,16 +1,18 @@
 import { useContext, useEffect } from "react";
 import { BreadcrumbContext } from "./BreadcrumbContext";
+import type { BreadcrumbContextType } from "./types";
 
 /**
  * Hook to access breadcrumb context methods and state.
- * @returns
+ * @typeParam TMeta Type of the breadcrumbs' `meta`. It is not checked: it
+ * must match the `meta` of the breadcrumbs passed to `BreadcrumbProvider`.
  */
-export const useBreadcrumbs = () => {
+export const useBreadcrumbs = <TMeta = unknown>() => {
   const context = useContext(BreadcrumbContext);
   if (!context) {
     throw new Error("useBreadcrumbs must be used within a BreadcrumbProvider");
   }
-  return context;
+  return context as BreadcrumbContextType<TMeta>;
 };
 
 /**

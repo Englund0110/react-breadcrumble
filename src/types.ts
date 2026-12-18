@@ -10,39 +10,66 @@ export type BreadcrumbLabel =
 
 /**
  * Type representing a single breadcrumb.
+ * @typeParam TMeta Type of `meta`, for data of your own like icons or i18n keys.
  */
-export interface Breadcrumb {
+export interface Breadcrumb<TMeta = unknown> {
   label: BreadcrumbLabel;
   path: string;
   params?: Record<string, string> | undefined;
   parent?: string | undefined;
+  /**
+   * Data of your own, like an icon or an i18n key. The library passes it
+   * along and doesn't read it.
+   */
+  meta?: TMeta | undefined;
+  /**
+   * Leaves the breadcrumb out of the trail of its children. It still links
+   * them to its parent, so the rest of the trail is kept. On its own path,
+   * it is still the last item of the trail.
+   */
+  hidden?: boolean | undefined;
 }
+
+/**
+ * A new list of breadcrumbs, or a function that gets the current list and
+ * returns the new one, like React's `SetStateAction`.
+ *
+ * Methods are checked bivariantly, so with `setBreadcrumbs` as a method and
+ * the function written as one, a `BreadcrumbContextType<TMeta>` can be used
+ * where a `BreadcrumbContextType` is expected. React's own types use the
+ * same pattern for event handlers.
+ */
+type BreadcrumbsAction<TMeta> =
+  | Breadcrumb<TMeta>[]
+  | {
+      bivarianceHack(breadcrumbs: Breadcrumb<TMeta>[]): Breadcrumb<TMeta>[];
+    }["bivarianceHack"];
 
 /**
  * Type for the Breadcrumb Context.
  */
-export interface BreadcrumbContextType {
-  breadcrumbs: Breadcrumb[];
-  setBreadcrumbs: React.Dispatch<React.SetStateAction<Breadcrumb[]>>;
+export interface BreadcrumbContextType<TMeta = unknown> {
+  breadcrumbs: Breadcrumb<TMeta>[];
+  setBreadcrumbs(action: BreadcrumbsAction<TMeta>): void;
   updateBreadcrumb: (
     path: string,
     newLabel: BreadcrumbLabel,
     params?: Record<string, string>,
   ) => void;
   resetBreadcrumb: (path: string) => void;
-  getBreadcrumbTrail: (currentPath: string) => Breadcrumb[];
+  getBreadcrumbTrail: (currentPath: string) => Breadcrumb<TMeta>[];
 }
 
 /**
  * Props for the BreadcrumbProvider component.
  */
-export interface BreadcrumbProviderProps {
+export interface BreadcrumbProviderProps<TMeta = unknown> {
   /**
    * The breadcrumb definitions. When a list with different contents is
    * passed, the provider follows it. Labels and params set with
    * `updateBreadcrumb` are kept until `resetBreadcrumb` is called.
    */
-  breadcrumbs?: Breadcrumb[];
+  breadcrumbs?: Breadcrumb<TMeta>[];
   /**
    * Base path of an app served under a subpath, like `/app`. It is removed
    * from the path passed to `getBreadcrumbTrail` before matching, so the

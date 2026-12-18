@@ -77,12 +77,12 @@ const compareSpecificity = (a: string, b: string): number => {
  * @param definitions The list of breadcrumb definitions
  * @returns The matched Breadcrumb or undefined
  */
-export const matchBreadcrumbByPath = (
+export const matchBreadcrumbByPath = <TMeta>(
   path: string,
-  definitions: Breadcrumb[],
-): Breadcrumb | undefined => {
+  definitions: Breadcrumb<TMeta>[],
+): Breadcrumb<TMeta> | undefined => {
   const trimmed = trimTrailingSlash(path);
-  let best: Breadcrumb | undefined;
+  let best: Breadcrumb<TMeta> | undefined;
   for (const breadcrumb of definitions) {
     if (!toRegExp(breadcrumb.path).test(trimmed)) continue;
     if (!best || compareSpecificity(breadcrumb.path, best.path) > 0) {
@@ -96,10 +96,10 @@ export const matchBreadcrumbByPath = (
  * Finds the definition a `parent` value refers to: the definition with exactly
  * that path, or else the definition that matches it.
  */
-const findParent = (
+const findParent = <TMeta>(
   parent: string,
-  definitions: Breadcrumb[],
-): Breadcrumb | undefined =>
+  definitions: Breadcrumb<TMeta>[],
+): Breadcrumb<TMeta> | undefined =>
   definitions.find((breadcrumb) => breadcrumb.path === parent) ??
   matchBreadcrumbByPath(parent, definitions);
 
@@ -139,10 +139,10 @@ const readPathParams = (
  * its path. Params already set on the breadcrumb take precedence.
  * Returns the breadcrumb itself if there is nothing to fill in.
  */
-const fillParams = (
-  breadcrumb: Breadcrumb,
+const fillParams = <TMeta>(
+  breadcrumb: Breadcrumb<TMeta>,
   pathParams: Record<string, string>,
-): Breadcrumb => {
+): Breadcrumb<TMeta> => {
   const filled: Record<string, string> = {};
   for (const name of paramNames(breadcrumb.path)) {
     if (name !== undefined && Object.hasOwn(pathParams, name)) {
@@ -160,25 +160,32 @@ const fillParams = (
  * on a breadcrumb take precedence. Use unique names in a definition path,
  * like `/users/{userId}/posts/{postId}`: of a name used twice, only the first
  * value is read.
+ * Parents with `hidden` are left out, but their own parents are still
+ * followed, so the trail goes on past them. The breadcrumb that matches
+ * `currentPath` is kept even when hidden, so the trail ends with the current
+ * page.
  * Stops if the parents form a loop, and returns the trail built so far.
  * @param currentPath The current path
  * @param definitions The list of breadcrumb definitions
  * @param trail Breadcrumbs to put after the trail. The array is not changed.
  * @returns Array of Breadcrumbs representing the trail
  */
-export const buildBreadcrumbTrail = (
+export const buildBreadcrumbTrail = <TMeta>(
   currentPath: string,
-  definitions: Breadcrumb[],
-  trail: Breadcrumb[] = [],
-): Breadcrumb[] => {
-  const result: Breadcrumb[] = [];
-  const visited = new Set<Breadcrumb>();
+  definitions: Breadcrumb<TMeta>[],
+  trail: Breadcrumb<TMeta>[] = [],
+): Breadcrumb<TMeta>[] => {
+  const result: Breadcrumb<TMeta>[] = [];
+  const visited = new Set<Breadcrumb<TMeta>>();
 
   let current = matchBreadcrumbByPath(currentPath, definitions);
   const pathParams = current ? readPathParams(currentPath, current.path) : {};
   while (current && !visited.has(current)) {
     visited.add(current);
-    result.unshift(fillParams(current, pathParams));
+    // The matched breadcrumb is the current page, so it is kept when hidden
+    if (!current.hidden || result.length === 0) {
+      result.unshift(fillParams(current, pathParams));
+    }
     current = current.parent
       ? findParent(current.parent, definitions)
       : undefined;
