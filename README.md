@@ -110,6 +110,15 @@ For an app served under a subpath, pass `basePath` to the provider. It is remove
 
 `getBreadcrumbTrail("/app/users/1")` then matches `/users/{id}`. The paths in the trail don't include the base path. Routers like React Router and TanStack Router add it to links themselves, given the same base path. Without the provider, use `stripBasePath(path, "/app")`.
 
+The path you pass must include the base path. A router's own location leaves it out: with the base path `/app`, React Router's `useLocation().pathname` and TanStack Router's `location.pathname` give `/users/1` for `/app/users/1`. That path is outside the base path, so the trail is empty. Add the base path back before you pass it:
+
+```typescript
+const { pathname } = useLocation(); // "/users/1"
+const trail = useBreadcrumbTrail(`/app${pathname}`);
+```
+
+Or leave `basePath` off the provider and pass the router's path as it is. Links from `renderLink` still get the base path from the router, but the plain `<a>` links of `Breadcrumbs` and the URLs of `BreadcrumbJsonLd` don't.
+
 ### Changing the definitions
 
 The provider follows changes to the `breadcrumbs` prop. When a new list is passed, the breadcrumbs come from the new list, and breadcrumbs set with `setBreadcrumbs` are replaced.
@@ -211,7 +220,7 @@ For `/users/1`, it renders:
 </nav>
 ```
 
-`renderLink` gets the `href`, the label as `children` and the `breadcrumb`, so it works with any router. The `href` doesn't include the provider's `basePath`, as routers add it themselves. Router links that mark themselves active, like TanStack Router's `Link` or React Router's `NavLink`, also mark the parents active by default, so screen readers announce more than one current page. Make them match the path exactly: `activeOptions={{ exact: true }}` on `Link`, `end` on `NavLink`. Without `renderLink`, a plain `<a>` is rendered, with the `basePath` added. A parent whose path can't be filled in from the current path, like one with `**`, is shown as text. A breadcrumb with an empty label, like one set to `""` while data loads, is left out, so no link is left without a name.
+`renderLink` gets the `href`, the label as `children` and the `breadcrumb`, so it works with any router. The `href` doesn't include the provider's `basePath`, as routers add it themselves. With a `basePath`, pass a `pathname` that includes it, as described under [Base path](#base-path). Router links that mark themselves active, like TanStack Router's `Link` or React Router's `NavLink`, also mark the parents active by default, so screen readers announce more than one current page. Make them match the path exactly: `activeOptions={{ exact: true }}` on `Link`, `end` on `NavLink`. Without `renderLink`, a plain `<a>` is rendered, with the `basePath` added. A parent whose path can't be filled in from the current path, like one with `**`, is shown as text. A breadcrumb with an empty label, like one set to `""` while data loads, is left out, so no link is left without a name.
 
 `separator` is shown before each item after the first, and hidden from screen readers. It defaults to `/`. Pass `null` to add it with CSS instead. Other props, like `className` or a translated `aria-label`, are passed to the `nav`.
 
