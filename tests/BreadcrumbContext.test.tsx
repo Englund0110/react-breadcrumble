@@ -72,6 +72,20 @@ describe("BreadcrumbProvider", () => {
     expect(result.current.breadcrumbs).toStrictEqual([]);
   });
 
+  test("provides the base path passed in", () => {
+    const { result } = renderHook(() => useBreadcrumbs(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <BreadcrumbProvider basePath="/app">{children}</BreadcrumbProvider>
+      ),
+    });
+    expect(result.current.basePath).toBe("/app");
+  });
+
+  test("provides an empty base path without one", () => {
+    const { result } = renderBreadcrumbs();
+    expect(result.current.basePath).toBe("");
+  });
+
   test("keeps the same context value when re-rendered without changes", () => {
     const { result, rerender } = renderBreadcrumbs(definitions);
     const before = result.current;

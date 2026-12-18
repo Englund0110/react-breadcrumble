@@ -58,6 +58,11 @@ export interface BreadcrumbContextType<TMeta = unknown> {
   ) => void;
   resetBreadcrumb: (path: string) => void;
   getBreadcrumbTrail: (currentPath: string) => Breadcrumb<TMeta>[];
+  /**
+   * The provider's `basePath`. `BreadcrumbJsonLd` adds it to the URLs.
+   * Optional, so a value passed directly to `BreadcrumbContext` can leave it out.
+   */
+  basePath?: string | undefined;
 }
 
 /**
