@@ -341,6 +341,12 @@ describe("useBreadcrumbTrail", () => {
     expect(paths(result.current)).toStrictEqual(["/", "/users/{id}"]);
   });
 
+  test("gives a trail that can't be changed", () => {
+    const { result } = renderUseBreadcrumbTrail({ pathname: "/users/1" });
+    // The trail is shared between renders, so changing it would change the cache
+    expectTypeOf(result.current.trail).toEqualTypeOf<readonly Breadcrumb[]>();
+  });
+
   test("gives meta the type passed in", () => {
     const { result } = renderHook(
       () => useBreadcrumbTrail<{ icon: string }>("/"),
@@ -355,7 +361,7 @@ describe("useBreadcrumbTrail", () => {
       },
     );
     expectTypeOf(result.current).toEqualTypeOf<
-      Breadcrumb<{ icon: string }>[]
+      readonly Breadcrumb<{ icon: string }>[]
     >();
     expect(result.current[0]?.meta).toStrictEqual({ icon: "home" });
   });

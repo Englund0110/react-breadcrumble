@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo } from "react";
 import { BreadcrumbContext } from "./BreadcrumbContext";
-import type { BreadcrumbContextType } from "./types";
+import type { Breadcrumb, BreadcrumbContextType } from "./types";
 
 /**
  * Hook to access breadcrumb context methods and state.
@@ -18,12 +18,15 @@ export const useBreadcrumbs = <TMeta = unknown>() => {
 /**
  * Hook to get the breadcrumb trail for a path. The trail is memoized, and
  * built again only when the path, the breadcrumbs or the provider's
- * `basePath` change.
+ * `basePath` change. The same array is returned until then, so it is
+ * readonly. Copy it before changing it, for example with `trail.slice()`.
  * @param pathname The current path, like `/users/1`
  * @typeParam TMeta Type of the breadcrumbs' `meta`. It is not checked, so it
  * must match the `meta` of the breadcrumbs passed to `BreadcrumbProvider`.
  */
-export const useBreadcrumbTrail = <TMeta = unknown>(pathname: string) => {
+export const useBreadcrumbTrail = <TMeta = unknown>(
+  pathname: string,
+): readonly Breadcrumb<TMeta>[] => {
   const { getBreadcrumbTrail } = useBreadcrumbs<TMeta>();
   return useMemo(
     () => getBreadcrumbTrail(pathname),

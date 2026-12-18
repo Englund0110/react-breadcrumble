@@ -84,7 +84,7 @@ export const Breadcrumbs = () => {
 };
 ```
 
-`useBreadcrumbTrail` returns the trail for a path. It is memoized, and built again only when the path, the breadcrumbs or the provider's `basePath` change. To get a trail outside rendering, like in an event handler, use `getBreadcrumbTrail` from `useBreadcrumbs`. It builds the trail on each call.
+`useBreadcrumbTrail` returns the trail for a path. It is memoized, and built again only when the path, the breadcrumbs or the provider's `basePath` change. Until then the same array is returned, so it is readonly. Copy it before changing it, for example with `trail.slice()`. To get a trail outside rendering, like in an event handler, use `getBreadcrumbTrail` from `useBreadcrumbs`. It builds the trail on each call.
 
 Each breadcrumb in the trail gets `params` filled in from the current path. For `/users/123/posts`, the `/users/{id}` breadcrumb gets `{ id: "123" }`, so `replacePathParams` gives `/users/123`. Values are taken from the path as they are, without decoding.
 
