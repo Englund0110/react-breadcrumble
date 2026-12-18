@@ -7,15 +7,16 @@ export const Route = createFileRoute("/users/$userId/resume")({
   },
   component: RouteComponent,
 });
+
 function RouteComponent() {
   const user = Route.useLoaderData();
 
   return (
     <div>
       <ul>
-        {user?.resume.map((r) => {
-          return <li>{r}</li>;
-        })}
+        {user?.resume.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
       </ul>
 
       <Link to="/users/$userId" params={{ userId: user?.id ?? "" }}>

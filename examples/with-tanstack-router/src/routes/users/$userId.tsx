@@ -4,8 +4,7 @@ import {
   Outlet,
   useMatchRoute,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { useBreadcrumbs } from "react-breadcrumble";
+import { useBreadcrumb } from "react-breadcrumble";
 import { users } from "../../data/users";
 
 export const Route = createFileRoute("/users/$userId")({
@@ -16,21 +15,13 @@ export const Route = createFileRoute("/users/$userId")({
 });
 
 function RouteComponent() {
-  const { updateBreadcrumb, resetBreadcrumb } = useBreadcrumbs();
   const matchRoute = useMatchRoute();
   const user = Route.useLoaderData();
 
   const isResume = matchRoute({ to: "/users/$userId/resume" });
 
-  useEffect(() => {
-    updateBreadcrumb("/users/{id}", user?.name ?? "", [
-      { key: "id", value: user?.id ?? "" },
-    ]);
-
-    return () => {
-      resetBreadcrumb("/users/{id}");
-    };
-  }, [user, updateBreadcrumb, resetBreadcrumb]);
+  // Show the user's name in place of "User" while this page is open.
+  useBreadcrumb("/users/{userId}", user?.name ?? "Unknown user");
 
   return (
     <div className="card">
