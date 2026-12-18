@@ -1,6 +1,6 @@
 {
   "name": "react-breadcrumble",
-  "version": "3.0.1-alpha1",
+  "version": "3.0.1-alpha2",
   "description": "Breadcrumbs for React, built from a list of paths and their parents.",
   "keywords": [
     "react",
