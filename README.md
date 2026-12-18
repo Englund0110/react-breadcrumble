@@ -10,7 +10,7 @@ Breadcrumbs for React, built from a list of paths and their parents. See the [do
 
 It doesn't depend on a router: you give it the current path and it gives you the trail. Labels can come from the path params, or a page can set them once its data has loaded. React is the only peer dependency.
 
-![A breadcrumb trail: Home › Users › Jane Doe](.github/assets/breadcrumb-trail.png)
+![The React Router example on a user's resume page, with the trail Home / Users / Jane Doe / Resume](.github/assets/breadcrumb-trail.png)
 
 ## Install
 
