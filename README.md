@@ -113,6 +113,63 @@ If several definitions match, the most specific one wins. A static segment beats
 
 The source is in [`examples/`](examples).
 
+## Migrating from 2.x
+
+3.0.0 has breaking changes, with no deprecation release before it.
+
+### `params` is an object
+
+`params` is a `Record<string, string>` on a breadcrumb, in `updateBreadcrumb` and in `replacePathParams`.
+
+```ts
+// 2.x
+updateBreadcrumb("/users/{id}", "Alice", [{ key: "id", value: "1" }]);
+
+// 3.0
+updateBreadcrumb("/users/{id}", "Alice", { id: "1" });
+```
+
+### `label` can be a function
+
+A label is a string, or a function that gets the params and returns what to show. Code that renders a label handles both.
+
+```tsx
+// 2.x
+<li>{breadcrumb.label}</li>
+
+// 3.0
+<li>
+  {typeof breadcrumb.label === "function"
+    ? breadcrumb.label(breadcrumb.params ?? {})
+    : breadcrumb.label}
+</li>
+```
+
+### `setBreadcrumbs` is removed
+
+Keep the list in state and pass it to the provider. To set the label of one page, use `useBreadcrumb`.
+
+```tsx
+// 2.x
+const { setBreadcrumbs } = useBreadcrumbs();
+setBreadcrumbs(newList);
+
+// 3.0
+const [breadcrumbs, setBreadcrumbs] = useState(initialList);
+<BreadcrumbProvider breadcrumbs={breadcrumbs}>{children}</BreadcrumbProvider>;
+setBreadcrumbs(newList);
+```
+
+### The provider follows the `breadcrumbs` prop
+
+In 2.x, a list passed after mount was ignored. Now the provider uses it. The list is compared by content, so an inline list with the same contents changes nothing, unless it has an inline function label. Labels set with `updateBreadcrumb` stay until `resetBreadcrumb`, also when the path is removed and added back.
+
+### Matching and the trail
+
+- `**` matches one or more segments, anywhere in the path. In 2.x it acted as two `*` and matched one segment of two or more characters.
+- Trailing slashes are ignored, so `/users/` matches `/users`.
+- Breadcrumbs in the trail get `params` from the path, so on `/users/1/posts` the `/users/{id}` breadcrumb gets `{ id: "1" }`. Params set with `updateBreadcrumb` take precedence.
+
 ## License
 
 [MIT](LICENSE)
