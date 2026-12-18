@@ -6,18 +6,11 @@
 [![CI](https://github.com/Englund0110/react-breadcrumble/actions/workflows/node.js.yml/badge.svg?branch=master)](https://github.com/Englund0110/react-breadcrumble/actions/workflows/node.js.yml)
 [![license](https://img.shields.io/npm/l/react-breadcrumble)](LICENSE)
 
-Breadcrumbs for React: define them by path, get the trail for the current page, with any router.
+Breadcrumbs for React: define them by path, and get the trail for the current page. See the [documentation](https://englund0110.github.io/react-breadcrumble/).
 
-![A breadcrumb trail, Home › Users › Jane Doe, with the user's name set from the page](.github/assets/breadcrumb-trail.png)
+It doesn't depend on a router: you give it the current path and it gives you the trail. Labels can come from the path params, or a page can set them once its data has loaded. React is the only peer dependency.
 
-**[Documentation](https://englund0110.github.io/react-breadcrumble/)** · [Live examples](#examples) · [API](#api)
-
-## Why react-breadcrumble
-
-- **Router-agnostic.** Pass the current path from React Router, TanStack Router, Next.js or your own router.
-- **Typed.** Written in TypeScript, with a type parameter for your own `meta` data.
-- **No dependencies.** React is the only peer dependency. The bundle size is checked in CI.
-- **Dynamic labels.** Labels can be functions of the path params, or be set from a page with `useBreadcrumb` once data loads.
+![A breadcrumb trail: Home › Users › Jane Doe](.github/assets/breadcrumb-trail.png)
 
 ## Install
 
@@ -38,23 +31,48 @@ React 18.3 or 19 is required.
 ## Quick start
 
 ```tsx
-import { BreadcrumbProvider, useBreadcrumbTrail } from "react-breadcrumble";
+// main.tsx
+import { BreadcrumbProvider } from "react-breadcrumble";
+
 const breadcrumbs = [
   { label: "Home", path: "/" },
   { label: "Users", path: "/users", parent: "/" },
   { label: "User", path: "/users/{id}", parent: "/users" },
 ];
 
-function Breadcrumbs() {
-  const trail = useBreadcrumbTrail(useLocation().pathname); // from your router
-  return <nav>{trail.map((b) => b.label).join(" › ")}</nav>;
-}
-<BreadcrumbProvider breadcrumbs={breadcrumbs}>
-  <App />
-</BreadcrumbProvider>;
+createRoot(document.getElementById("root")!).render(
+  <BreadcrumbProvider breadcrumbs={breadcrumbs}>
+    <App />
+  </BreadcrumbProvider>,
+);
 ```
 
-For `/users/1`, `Breadcrumbs` renders Home › Users › User. See [getting started](https://englund0110.github.io/react-breadcrumble/getting-started/) for a full component with links.
+```tsx
+// Breadcrumbs.tsx
+import { Link, useLocation } from "react-router";
+import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
+
+export function Breadcrumbs() {
+  const { pathname } = useLocation();
+  const trail = useBreadcrumbTrail(pathname);
+
+  return (
+    <ol>
+      {trail.map((breadcrumb) => (
+        <li key={breadcrumb.path}>
+          <Link to={replacePathParams(breadcrumb.path, breadcrumb.params)}>
+            {typeof breadcrumb.label === "function"
+              ? breadcrumb.label(breadcrumb.params ?? {})
+              : breadcrumb.label}
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
+```
+
+On `/users/1` this renders Home › Users › User. Any router works: pass `useBreadcrumbTrail` the current path.
 
 ## API
 
@@ -72,10 +90,6 @@ For `/users/1`, `Breadcrumbs` renders Home › Users › User. See [getting star
 | `stripBasePath(path, basePath)`                          | Removes a base path: `/app/users` with `/app` gives `/users`.                                                          |
 | `BreadcrumbContext`                                      | The React context behind the hooks.                                                                                    |
 
-Types: `Breadcrumb`, `BreadcrumbLabel`, `BreadcrumbContextType`, `BreadcrumbProviderProps`, `BreadcrumbJsonLdProps`, `BreadcrumbJsonLdOptions`, `BreadcrumbListJsonLd`, `BreadcrumbListItemJsonLd`.
-
-The [API reference](https://englund0110.github.io/react-breadcrumble/api/) has the details.
-
 ## Path patterns
 
 | Pattern   | Matches                    | Example                                          |
@@ -88,11 +102,9 @@ If several definitions match, the most specific one wins: a static segment beats
 
 ## Guides
 
-- [Definitions](https://englund0110.github.io/react-breadcrumble/concepts/definitions/), [parents](https://englund0110.github.io/react-breadcrumble/concepts/parents/), [params](https://englund0110.github.io/react-breadcrumble/concepts/params/) and [wildcards and base path](https://englund0110.github.io/react-breadcrumble/concepts/wildcards/)
+- [Definitions](https://englund0110.github.io/react-breadcrumble/concepts/definitions/), [parents](https://englund0110.github.io/react-breadcrumble/concepts/parents/), [params](https://englund0110.github.io/react-breadcrumble/concepts/params/) and [wildcards](https://englund0110.github.io/react-breadcrumble/concepts/wildcards/)
 - [Dynamic labels](https://englund0110.github.io/react-breadcrumble/recipes/dynamic-labels/), [icons and i18n with `meta`](https://englund0110.github.io/react-breadcrumble/recipes/metadata/), [hidden breadcrumbs](https://englund0110.github.io/react-breadcrumble/recipes/hidden/) and [JSON-LD](https://englund0110.github.io/react-breadcrumble/recipes/json-ld/)
 - [React Router](https://englund0110.github.io/react-breadcrumble/guides/react-router/) and [TanStack Router](https://englund0110.github.io/react-breadcrumble/guides/tanstack-router/)
-
-For AI coding assistants, the docs are also at [`llms.txt`](https://englund0110.github.io/react-breadcrumble/llms.txt).
 
 ## Examples
 

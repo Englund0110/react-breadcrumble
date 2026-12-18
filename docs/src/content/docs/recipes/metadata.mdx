@@ -21,7 +21,10 @@ const trail = useBreadcrumbTrail<Meta>(pathname);
 
 trail.map((breadcrumb) => (
   <li key={breadcrumb.path}>
-    {breadcrumb.meta?.icon} {breadcrumb.label}
+    {breadcrumb.meta?.icon}{" "}
+    {typeof breadcrumb.label === "function"
+      ? breadcrumb.label(breadcrumb.params ?? {})
+      : breadcrumb.label}
   </li>
 ));
 ```
@@ -39,7 +42,13 @@ const breadcrumbs: Breadcrumb<{ key: string }>[] = [
   { label: "Users", path: "/users", meta: { key: "nav.users" } },
 ];
 
-<li>{breadcrumb.meta ? t(breadcrumb.meta.key) : breadcrumb.label}</li>;
+<li>
+  {breadcrumb.meta
+    ? t(breadcrumb.meta.key)
+    : typeof breadcrumb.label === "function"
+      ? breadcrumb.label(breadcrumb.params ?? {})
+      : breadcrumb.label}
+</li>;
 ```
 
 ## Values that change on each render
