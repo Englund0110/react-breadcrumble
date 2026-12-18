@@ -1,0 +1,40 @@
+---
+title: Dynamic labels
+description: Show a user's name in place of "User" once it loads.
+---
+
+import { DynamicLabelDemo } from "../../../components/demos";
+
+To set a label from data a page loads, like the name of a user, call `useBreadcrumb` in that page. It sets the label while the component is mounted, updates it when the label or params change, and resets the breadcrumb on unmount.
+
+```tsx
+function User() {
+  const { id } = useParams();
+  const { data: user } = useUser(id);
+
+  // Replace the label with the name of the user. {id} comes from the path.
+  useBreadcrumb("/users/{id}", user?.name ?? "");
+
+  return <h1>{user?.name}</h1>;
+}
+```
+
+The first argument is the definition path, not the current path. Edit the name below to see the trail follow it.
+
+<DynamicLabelDemo client:visible />
+
+Params passed to `useBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work. They are compared by value, so a new object on each render is fine.
+
+```ts
+useBreadcrumb(
+  "/users/{id}",
+  user?.name ?? "",
+  id === undefined ? undefined : { id },
+);
+```
+
+For more control, use `updateBreadcrumb` and `resetBreadcrumb` from `useBreadcrumbs` directly. `useBreadcrumb` calls them in a `useEffect`. `updateBreadcrumb` also takes a function label.
+
+If no breadcrumb has the path, the label applies once a breadcrumb with that path is added, for example when the definitions load after the page. In development builds, a warning in the console names the path, so a typo doesn't go unnoticed.
+
+For labels that only need the params, like `User 123`, a [function label](../../concepts/params/#function-labels) is simpler.
