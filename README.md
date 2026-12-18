@@ -147,7 +147,7 @@ const breadcrumbs: Breadcrumb<Meta>[] = [
 const trail = useBreadcrumbTrail<Meta>(pathname);
 ```
 
-`useBreadcrumbTrail<Meta>()` and `useBreadcrumbs<Meta>()` don't check the type: it must match the `meta` of the breadcrumbs passed to the provider.
+`useBreadcrumbTrail<Meta>()` and `useBreadcrumbs<Meta>()` don't check the type, so it must match the `meta` of the breadcrumbs passed to the provider.
 
 The provider compares `meta` one level deep. A string like the icon name above can be written inline. A value that is new on each render, like an element (`icon: <UsersIcon />`), an array or a nested object, makes the list look changed on every render, so the provider replaces breadcrumbs set with `setBreadcrumbs` each time. Define such a list outside the component, or wrap it in `useMemo`:
 
