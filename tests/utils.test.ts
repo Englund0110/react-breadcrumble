@@ -240,6 +240,17 @@ describe("buildBreadcrumbTrail", () => {
     expect(user?.params).toStrictEqual({ id: "1" });
   });
 
+  test("keeps a function label, to call with the filled params", () => {
+    const label = ({ id }: Record<string, string>) => `User ${id}`;
+    const list: Breadcrumb[] = [
+      { path: "/users", label: "Users" },
+      { path: "/users/{id}", label, parent: "/users" },
+    ];
+    const user = buildBreadcrumbTrail("/users/1", list).at(-1);
+    expect(user?.label).toBe(label);
+    expect(label(user?.params ?? {})).toBe("User 1");
+  });
+
   test("does not change the definitions", () => {
     const list: Breadcrumb[] = [{ path: "/users/{id}", label: "User" }];
     const [user] = buildBreadcrumbTrail("/users/1", list);

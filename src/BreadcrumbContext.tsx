@@ -2,6 +2,7 @@ import { createContext, useCallback, useMemo, useState } from "react";
 import {
   type Breadcrumb,
   type BreadcrumbContextType,
+  type BreadcrumbLabel,
   type BreadcrumbProviderProps,
 } from "./types";
 import { buildBreadcrumbTrail } from "./utils";
@@ -24,7 +25,7 @@ export const BreadcrumbProvider = ({
   const updateBreadcrumb = useCallback(
     (
       path: string,
-      newLabel: string,
+      newLabel: BreadcrumbLabel,
       params?: Record<string, string> | undefined,
     ) => {
       setBreadcrumbs((prevBreadcrumbs) =>
