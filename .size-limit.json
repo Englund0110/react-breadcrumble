@@ -1,0 +1,9 @@
+[
+  {
+    "name": "react-breadcrumble",
+    "path": "dist/index.js",
+    "import": "*",
+    "ignore": ["react", "react/jsx-runtime"],
+    "limit": "2.85 kB"
+  }
+]
