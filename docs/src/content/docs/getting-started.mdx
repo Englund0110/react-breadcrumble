@@ -1,0 +1,96 @@
+---
+title: Getting started
+description: Install react-breadcrumble and render a breadcrumb trail.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import { BasicDemo } from "../../components/demos";
+
+## Install
+
+<Tabs syncKey="pkg">
+<TabItem label="pnpm">
+
+```sh
+pnpm add react-breadcrumble
+```
+
+</TabItem>
+<TabItem label="npm">
+
+```sh
+npm install react-breadcrumble
+```
+
+</TabItem>
+<TabItem label="yarn">
+
+```sh
+yarn add react-breadcrumble
+```
+
+</TabItem>
+</Tabs>
+
+React 18.3 or 19 is required.
+
+## Define the breadcrumbs
+
+Each breadcrumb has a `label`, a `path`, and the path of its `parent`. Paths can hold params like `{id}`.
+
+```tsx
+import type { Breadcrumb } from "react-breadcrumble";
+
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Home", path: "/" },
+  { label: "Users", path: "/users", parent: "/" },
+  { label: "User", path: "/users/{id}", parent: "/users" },
+];
+```
+
+## Add the provider
+
+Wrap the app in `BreadcrumbProvider`:
+
+```tsx
+<BreadcrumbProvider breadcrumbs={breadcrumbs}>
+  <App />
+</BreadcrumbProvider>
+```
+
+## Render the trail
+
+`useBreadcrumbTrail` returns the trail for a path, from the root to the current page. Get the path from your router, and use `replacePathParams` to build the links:
+
+```tsx
+import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
+
+export const Breadcrumbs = () => {
+  const { pathname } = useLocation(); // from your router
+  const trail = useBreadcrumbTrail(pathname);
+
+  return (
+    <ol>
+      {trail.map((breadcrumb) => (
+        <li key={breadcrumb.path}>
+          <Link to={replacePathParams(breadcrumb.path, breadcrumb.params)}>
+            {typeof breadcrumb.label === "function"
+              ? breadcrumb.label(breadcrumb.params ?? {})
+              : breadcrumb.label}
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+};
+```
+
+Try it with the paths below:
+
+<BasicDemo client:visible />
+
+## Next steps
+
+- [Definitions](../concepts/definitions/) and [parents](../concepts/parents/) explain how the trail is built.
+- [Router guides](../guides/react-router/) show the full setup for a router.
+- [Dynamic labels](../recipes/dynamic-labels/) show a user's name in place of "User".

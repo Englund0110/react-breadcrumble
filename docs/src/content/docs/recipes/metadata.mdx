@@ -1,0 +1,54 @@
+---
+title: Icons and i18n with meta
+description: Attach data of your own to breadcrumbs.
+---
+
+import { MetaDemo } from "../../../components/demos";
+
+`meta` holds data of your own, like an icon or an i18n key. The library passes it along to the trail and doesn't read it. Give its type as the type parameter of `Breadcrumb`, `useBreadcrumbs` and `useBreadcrumbTrail`:
+
+```tsx
+interface Meta {
+  icon: string;
+}
+
+const breadcrumbs: Breadcrumb<Meta>[] = [
+  { label: "Home", path: "/", meta: { icon: "🏠" } },
+  { label: "Settings", path: "/settings", parent: "/", meta: { icon: "⚙️" } },
+];
+
+const trail = useBreadcrumbTrail<Meta>(pathname);
+
+trail.map((breadcrumb) => (
+  <li key={breadcrumb.path}>
+    {breadcrumb.meta?.icon} {breadcrumb.label}
+  </li>
+));
+```
+
+<MetaDemo client:visible />
+
+`useBreadcrumbTrail<Meta>()` and `useBreadcrumbs<Meta>()` don't check the type, so it must match the `meta` of the breadcrumbs passed to the provider.
+
+## i18n
+
+Store a translation key in `meta`, and translate it when rendering:
+
+```tsx
+const breadcrumbs: Breadcrumb<{ key: string }>[] = [
+  { label: "Users", path: "/users", meta: { key: "nav.users" } },
+];
+
+<li>{breadcrumb.meta ? t(breadcrumb.meta.key) : breadcrumb.label}</li>;
+```
+
+## Values that change on each render
+
+The provider compares `meta` one level deep, so a string like an icon name can be written inline. A value that is new on each render, like an element (`icon: <UsersIcon />`), an array or a nested object, makes the list look changed on every render, so the provider replaces breadcrumbs set with `setBreadcrumbs` each time. Define such a list outside the component, or wrap it in `useMemo`:
+
+```tsx
+const breadcrumbs = useMemo<Breadcrumb<{ icon: ReactNode }>[]>(
+  () => [{ label: "Users", path: "/users", meta: { icon: <UsersIcon /> } }],
+  [],
+);
+```

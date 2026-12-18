@@ -1,0 +1,42 @@
+---
+title: Definitions
+description: The list of breadcrumbs passed to BreadcrumbProvider.
+sidebar:
+  order: 1
+---
+
+A definition is one breadcrumb: the page it belongs to and how it is labelled.
+
+```ts
+interface Breadcrumb<TMeta = unknown> {
+  label: string | ((params: Record<string, string>) => ReactNode);
+  path: string;
+  parent?: string;
+  params?: Record<string, string>;
+  meta?: TMeta;
+  hidden?: boolean;
+}
+```
+
+| Field    | What it does                                                                                          |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| `label`  | Text to show, or a function of the params. See [params](../params/).                                  |
+| `path`   | The path the breadcrumb belongs to. Can hold `{param}`, `*` and `**`. See [wildcards](../wildcards/). |
+| `parent` | Path of the breadcrumb before it in the trail. See [parents](../parents/).                            |
+| `params` | Param values that take precedence over the ones read from the current path.                           |
+| `meta`   | Data of your own, like an icon or an i18n key. See [metadata](../../recipes/metadata/).               |
+| `hidden` | Leaves the breadcrumb out of its children's trails. See [hidden breadcrumbs](../../recipes/hidden/).  |
+
+The `path` identifies a definition: two definitions should not have the same path. Labels don't need to be unique.
+
+## Matching a path
+
+For a path like `/users/1`, the provider finds the definition whose `path` matches it, then follows `parent` to the root. If several definitions match, the most specific one wins. Trailing slashes are ignored, so `/users/` matches `/users`.
+
+## Changing the definitions
+
+The provider follows changes to the `breadcrumbs` prop. When a new list is passed, the breadcrumbs come from the new list, and breadcrumbs set with `setBreadcrumbs` are replaced.
+
+The provider compares the list by content: path, label, parent, params, `meta` and `hidden`. A new list with the same contents, like one written inline, changes nothing. A `meta` object is compared one level deep. A function label, or a value inside `meta` such as an element, is new on each render and is compared by reference, so define such a list outside the component, or wrap it in `useMemo`.
+
+A breadcrumb changed with `updateBreadcrumb` keeps its label and params until `resetBreadcrumb` is called for its path. If the path is removed from the list and added back, it gets the changed label and params again. If `setBreadcrumbs` gives the path another label or params, the change is dropped.

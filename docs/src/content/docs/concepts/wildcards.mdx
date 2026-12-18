@@ -1,0 +1,41 @@
+---
+title: Wildcards and base path
+description: Path patterns, specificity and apps served under a subpath.
+sidebar:
+  order: 4
+---
+
+import { WildcardDemo } from "../../../components/demos";
+
+## Path patterns
+
+| Pattern   | Matches                    | Example                                          |
+| --------- | -------------------------- | ------------------------------------------------ |
+| `{param}` | One segment, read as param | `/users/{id}` matches `/users/1`                 |
+| `*`       | One segment                | `/docs/*` matches `/docs/intro`                  |
+| `**`      | One or more segments       | `/docs/**` matches `/docs/intro` and `/docs/a/b` |
+
+If several definitions match, the most specific one wins: a static segment beats `{param}`, which beats `*`, which beats `**`. On a tie, the first one in the list wins.
+
+```ts
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Docs", path: "/docs" },
+  { label: "Page", path: "/docs/*", parent: "/docs" },
+  { label: "Intro", path: "/docs/intro", parent: "/docs" },
+  { label: "Deep page", path: "/docs/**", parent: "/docs" },
+];
+```
+
+`/docs/intro` gives Intro, `/docs/setup` gives Page, and `/docs/a/b/c` gives Deep page:
+
+<WildcardDemo client:visible />
+
+## Base path
+
+For an app served under a subpath, pass `basePath` to the provider. It is removed from the path before matching, so the definitions are written without it. A path outside the base path gives an empty trail.
+
+```tsx
+<BreadcrumbProvider breadcrumbs={breadcrumbs} basePath="/app">
+```
+
+`getBreadcrumbTrail("/app/users/1")` then matches `/users/{id}`. The paths in the trail don't include the base path. Routers like React Router and TanStack Router add it to links themselves, given the same base path. Without the provider, use `stripBasePath(path, "/app")`.
