@@ -151,7 +151,7 @@ const { getBreadcrumbTrail } = useBreadcrumbs<Meta>();
 
 ### Hidden breadcrumbs
 
-A breadcrumb with `hidden: true` is left out of the trail, but it still matches its path and links its children to its parent. With the list below, `/users/1` gives the trail Home › User:
+A breadcrumb with `hidden: true` is left out of the trail of its children, but it still links them to its parent. With the list below, `/users/1` gives the trail Home › User:
 
 ```typescript
 const breadcrumbs: Breadcrumb[] = [
@@ -160,6 +160,8 @@ const breadcrumbs: Breadcrumb[] = [
   { label: "User", path: "/users/{id}", parent: "/users" },
 ];
 ```
+
+On its own path, a hidden breadcrumb is still the last item of the trail, so the last item is always the current page: `/users` gives Home › Users.
 
 ### Update breadcrumb dynamically
 

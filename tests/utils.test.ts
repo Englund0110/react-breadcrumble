@@ -371,10 +371,10 @@ describe("buildBreadcrumbTrail", () => {
 
   test.each([
     { path: "/users/1/posts", expected: ["/", "/users/{id}/posts"] },
-    { path: "/users/1", expected: ["/"] },
-    { path: "/users", expected: ["/"] },
+    { path: "/users/1", expected: ["/", "/users/{id}"] },
+    { path: "/users", expected: ["/", "/users"] },
   ])(
-    "leaves hidden breadcrumbs out of the trail for $path",
+    "leaves hidden parents out of the trail for $path",
     ({ path, expected }) => {
       const list: Breadcrumb[] = [
         { path: "/", label: "Home" },
@@ -393,6 +393,16 @@ describe("buildBreadcrumbTrail", () => {
       ).toStrictEqual(expected);
     },
   );
+
+  test("keeps the matched breadcrumb when it is hidden", () => {
+    const list: Breadcrumb[] = [
+      { path: "/", label: "Home" },
+      { path: "/users/{id}", label: "User", parent: "/", hidden: true },
+    ];
+    const trail = buildBreadcrumbTrail("/users/1", list);
+    expect(paths(trail)).toStrictEqual(["/", "/users/{id}"]);
+    expect(trail.at(-1)?.params).toStrictEqual({ id: "1" });
+  });
 
   test("fills params past a hidden breadcrumb", () => {
     const list: Breadcrumb[] = [

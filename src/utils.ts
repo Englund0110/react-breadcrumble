@@ -160,8 +160,10 @@ const fillParams = <TMeta>(
  * on a breadcrumb take precedence. Use unique names in a definition path,
  * like `/users/{userId}/posts/{postId}`: of a name used twice, only the first
  * value is read.
- * Breadcrumbs with `hidden` are left out, but their parents are still
- * followed, so the trail goes on past them.
+ * Parents with `hidden` are left out, but their own parents are still
+ * followed, so the trail goes on past them. The breadcrumb that matches
+ * `currentPath` is kept even when hidden, so the trail ends with the current
+ * page.
  * Stops if the parents form a loop, and returns the trail built so far.
  * @param currentPath The current path
  * @param definitions The list of breadcrumb definitions
@@ -180,7 +182,10 @@ export const buildBreadcrumbTrail = <TMeta>(
   const pathParams = current ? readPathParams(currentPath, current.path) : {};
   while (current && !visited.has(current)) {
     visited.add(current);
-    if (!current.hidden) result.unshift(fillParams(current, pathParams));
+    // The matched breadcrumb is the current page, so it is kept when hidden
+    if (!current.hidden || result.length === 0) {
+      result.unshift(fillParams(current, pathParams));
+    }
     current = current.parent
       ? findParent(current.parent, definitions)
       : undefined;

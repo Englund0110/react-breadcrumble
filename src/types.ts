@@ -23,8 +23,9 @@ export interface Breadcrumb<TMeta = unknown> {
    */
   meta?: TMeta | undefined;
   /**
-   * Leaves the breadcrumb out of the trail. It still matches its path and
-   * links its children to its parent, so the rest of the trail is kept.
+   * Leaves the breadcrumb out of the trail of its children. It still links
+   * them to its parent, so the rest of the trail is kept. On its own path,
+   * it is still the last item of the trail.
    */
   hidden?: boolean | undefined;
 }

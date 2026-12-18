@@ -473,7 +473,7 @@ describe("BreadcrumbProvider", () => {
       expect(user?.params).toStrictEqual({ id: "9" });
     });
 
-    test("leaves out hidden breadcrumbs", () => {
+    test("leaves out hidden parents", () => {
       const { result } = renderBreadcrumbs([
         { path: "/", label: "Home" },
         { path: "/users", label: "Users", parent: "/", hidden: true },
