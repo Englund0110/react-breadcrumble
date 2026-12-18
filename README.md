@@ -79,9 +79,15 @@ export const Breadcrumbs = () => {
 };
 ```
 
+`getBreadcrumbTrail` fills in `params` for each breadcrumb in the trail from the current path. For `/users/123/posts`, the `/users/{id}` breadcrumb gets `{ id: "123" }`, so `replacePathParams` gives `/users/123`. Values are taken from the path as they are, without decoding.
+
+Params are filled in by name, so use a name only once in a definition path: `/users/{userId}/posts/{postId}`, not `/users/{id}/posts/{id}`. Of a name used twice, only the first value is read.
+
 ### Update breadcrumb dynamically
 
 To update a breadcrumb label based on external data (e.g., user details), use the `updateBreadcrumb` function. This allows you to modify the breadcrumb trail dynamically. Use `resetBreadcrumb` to reset the value back to its initial state.
+
+Params passed to `updateBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work.
 
 ```typescript
 // User.tsx
@@ -92,10 +98,8 @@ function User() {
   const user = users.find((u) => u.id === userId);
 
   useEffect(() => {
-    // Replace {id} with the user identifier, and replace label with the name of the user.
-    updateBreadcrumb("/users/{id}", user?.name ?? "", {
-      id: user?.id ?? "",
-    });
+    // Replace the label with the name of the user. {id} comes from the path.
+    updateBreadcrumb("/users/{id}", user?.name ?? "");
 
     return () => {
       resetBreadcrumb("/users/{id}");

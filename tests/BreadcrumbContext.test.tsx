@@ -190,6 +190,30 @@ describe("BreadcrumbProvider", () => {
       expect(user?.params).toStrictEqual({ id: "1" });
     });
 
+    test("fills params from the path", () => {
+      const { result } = renderBreadcrumbs([
+        { path: "/users/{userId}", label: "User" },
+        {
+          path: "/users/{userId}/posts",
+          label: "Posts",
+          parent: "/users/{userId}",
+        },
+      ]);
+      const trail = result.current.getBreadcrumbTrail("/users/123/posts");
+      expect(find(trail, "/users/{userId}")?.params).toStrictEqual({
+        userId: "123",
+      });
+    });
+
+    test("keeps updated params over values from the path", () => {
+      const { result } = renderBreadcrumbs(definitions);
+      act(() =>
+        result.current.updateBreadcrumb("/users/{id}", "Alice", { id: "9" }),
+      );
+      const user = result.current.getBreadcrumbTrail("/users/1").at(-1);
+      expect(user?.params).toStrictEqual({ id: "9" });
+    });
+
     test("uses breadcrumbs set with setBreadcrumbs", () => {
       const { result } = renderBreadcrumbs(definitions);
       act(() =>
