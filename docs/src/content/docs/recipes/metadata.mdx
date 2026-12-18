@@ -53,7 +53,7 @@ const breadcrumbs: Breadcrumb<{ key: string }>[] = [
 
 ## Values that change on each render
 
-The provider compares `meta` one level deep, so a string like an icon name can be written inline. A value that is new on each render, like an element (`icon: <UsersIcon />`), an array or a nested object, makes the list look changed on every render, so the provider replaces breadcrumbs set with `setBreadcrumbs` each time. Define such a list outside the component, or wrap it in `useMemo`.
+The provider compares `meta` one level deep, so a string like an icon name can be written inline. A value that is new on each render, like an element (`icon: <UsersIcon />`), an array or a nested object, makes the list look changed on every render, so the provider updates the context and its components re-render each time. Define such a list outside the component, or wrap it in `useMemo`.
 
 ```tsx
 const breadcrumbs = useMemo<Breadcrumb<{ icon: ReactNode }>[]>(

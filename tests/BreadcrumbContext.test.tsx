@@ -146,35 +146,6 @@ describe("BreadcrumbProvider", () => {
     expect(find(result.current.breadcrumbs, "/a")?.label).toBe("Updated");
   });
 
-  test("keeps a label set with useBreadcrumb after setBreadcrumbs and a prop change", () => {
-    let list: Breadcrumb[] = [{ path: "/users/{id}", label: "User" }];
-    const { result, rerender } = renderHook(
-      () => {
-        useBreadcrumb("/users/{id}", "Alice");
-        return useBreadcrumbs();
-      },
-      {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <BreadcrumbProvider breadcrumbs={list}>{children}</BreadcrumbProvider>
-        ),
-      },
-    );
-    act(() =>
-      result.current.setBreadcrumbs((prev) => [
-        ...prev,
-        { path: "/extra", label: "Extra" },
-      ]),
-    );
-    list = [
-      { path: "/users/{id}", label: "User" },
-      { path: "/new", label: "New" },
-    ];
-    rerender();
-    expect(find(result.current.breadcrumbs, "/users/{id}")?.label).toBe(
-      "Alice",
-    );
-  });
-
   test("uses the new definition after a reset", () => {
     const { result, setList } = renderChangingBreadcrumbs([
       { path: "/a", label: "A" },
@@ -185,29 +156,11 @@ describe("BreadcrumbProvider", () => {
     expect(find(result.current.breadcrumbs, "/a")?.label).toBe("New A");
   });
 
-  test("replaces breadcrumbs set with setBreadcrumbs when the breadcrumbs passed in change", () => {
-    const { result, setList } = renderChangingBreadcrumbs([
-      { path: "/a", label: "A" },
-    ]);
-    act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
-    setList([{ path: "/b", label: "B" }]);
-    expect(paths(result.current.breadcrumbs)).toStrictEqual(["/b"]);
-  });
-
-  test("replaces a breadcrumb set with setBreadcrumbs whose path is in both lists", () => {
-    const { result, setList } = renderChangingBreadcrumbs([
-      { path: "/a", label: "A" },
-    ]);
-    act(() => result.current.setBreadcrumbs([{ path: "/a", label: "X" }]));
-    setList([{ path: "/a", label: "New A" }]);
-    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("New A");
-  });
-
   test("keeps its state when given a new list with the same contents", () => {
     const { result, setList } = renderChangingBreadcrumbs([
       { path: "/a", label: "A" },
     ]);
-    act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
+    act(() => result.current.updateBreadcrumb("/a", "Updated"));
     const before = result.current;
     setList([{ path: "/a", label: "A" }]);
     expect(result.current).toBe(before);
@@ -217,7 +170,7 @@ describe("BreadcrumbProvider", () => {
     const { result, setList } = renderChangingBreadcrumbs([
       { path: "/a", label: "A", meta: { icon: "a" } },
     ]);
-    act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
+    act(() => result.current.updateBreadcrumb("/a", "Updated"));
     const before = result.current;
     setList([{ path: "/a", label: "A", meta: { icon: "a" } }]);
     expect(result.current).toBe(before);
@@ -252,19 +205,6 @@ describe("BreadcrumbProvider", () => {
     });
   });
 
-  test("drops an update whose label setBreadcrumbs replaced", () => {
-    const { result, setList } = renderChangingBreadcrumbs([
-      { path: "/a", label: "A" },
-    ]);
-    act(() => result.current.updateBreadcrumb("/a", "Updated"));
-    act(() => result.current.setBreadcrumbs([{ path: "/a", label: "X" }]));
-    setList([
-      { path: "/a", label: "A" },
-      { path: "/b", label: "B" },
-    ]);
-    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("A");
-  });
-
   test("applies a label set with useBreadcrumb when its definition arrives later", () => {
     mockWarn();
     let list: Breadcrumb[] = [];
@@ -288,12 +228,10 @@ describe("BreadcrumbProvider", () => {
 
   test("keeps the same functions after a state change", () => {
     const { result } = renderBreadcrumbs(definitions);
-    const { updateBreadcrumb, resetBreadcrumb, setBreadcrumbs } =
-      result.current;
+    const { updateBreadcrumb, resetBreadcrumb } = result.current;
     act(() => result.current.updateBreadcrumb("/users", "People"));
     expect(result.current.updateBreadcrumb).toBe(updateBreadcrumb);
     expect(result.current.resetBreadcrumb).toBe(resetBreadcrumb);
-    expect(result.current.setBreadcrumbs).toBe(setBreadcrumbs);
   });
 
   describe("updateBreadcrumb", () => {
@@ -413,16 +351,6 @@ describe("BreadcrumbProvider", () => {
     });
   });
 
-  describe("setBreadcrumbs", () => {
-    test("replaces all breadcrumbs", () => {
-      const { result } = renderBreadcrumbs(definitions);
-      act(() =>
-        result.current.setBreadcrumbs([{ path: "/new", label: "New" }]),
-      );
-      expect(paths(result.current.breadcrumbs)).toStrictEqual(["/new"]);
-    });
-  });
-
   describe("getBreadcrumbTrail", () => {
     test.each([
       { path: "/does-not-exist", expected: [] },
@@ -496,20 +424,6 @@ describe("BreadcrumbProvider", () => {
       expect(
         paths(result.current.getBreadcrumbTrail("/users/1")),
       ).toStrictEqual(["/", "/users/{id}"]);
-    });
-
-    test("uses breadcrumbs set with setBreadcrumbs", () => {
-      const { result } = renderBreadcrumbs(definitions);
-      act(() =>
-        result.current.setBreadcrumbs([
-          { path: "/", label: "Home" },
-          { path: "/new", label: "New", parent: "/" },
-        ]),
-      );
-      expect(paths(result.current.getBreadcrumbTrail("/new"))).toStrictEqual([
-        "/",
-        "/new",
-      ]);
     });
 
     test.each([
