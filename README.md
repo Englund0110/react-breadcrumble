@@ -221,7 +221,7 @@ A string label is used as the name as it is. A function label is called with the
 
 To get the object without rendering it, for example to put it in the page head with your framework, use `buildBreadcrumbJsonLd(trail, { origin, basePath, currentPath, getName })`. Escape `<` before you put the JSON in a script element yourself.
 
-The URLs are built from the definition paths with `replacePathParams`, like the links above, and characters a URL can't hold, like spaces in params, are encoded. A breadcrumb whose path has `*` or `**` gets its URL from the current path: the current page gets the whole path, and a parent with `*` the part of it that its path matches. A parent with `**` is left out, because the part it matches can't be told apart. `buildBreadcrumbJsonLd` does this when you pass `currentPath`, the path without the base path. Without it, such breadcrumbs are left out.
+The URLs are built from the definition paths with `replacePathParams`, like the links above, and characters a URL can't hold, like spaces in params, are encoded. A breadcrumb whose path has `*` or `**` gets its URL from the current path: the current page gets the whole path, and a parent with `*` the part of it that its path matches. A parent with `**` is left out, because the part it matches can't be told apart. `buildBreadcrumbJsonLd` does this when you pass `currentPath`, the path without the base path. Without it, such breadcrumbs are left out. A parent with a `{param}` that the current path doesn't fill in, like `/orgs/{orgId}` above `/projects/{projectId}`, is left out too.
 
 A breadcrumb with an empty name is left out too, so a label set to `""` while data loads doesn't end up in the JSON-LD.
 

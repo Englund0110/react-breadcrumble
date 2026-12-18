@@ -38,8 +38,9 @@ export interface BreadcrumbJsonLdOptions<TMeta = unknown> {
   /**
    * The path the trail was built for, like `/users/1`, without the base path.
    * A breadcrumb whose path has `*` or `**` gets its URL from it: the current
-   * page gets this path, and a parent the part of it that its path matches.
-   * Without it, such a breadcrumb is left out.
+   * page gets this path, and a parent with `*` the part of it that its path
+   * matches. Without it, such a breadcrumb is left out, and so is a parent
+   * with a `{param}` that neither its params nor this path give a value.
    */
   currentPath?: string | undefined;
   /**
@@ -63,10 +64,23 @@ const defaultName = (breadcrumb: Breadcrumb<unknown>): string | undefined => {
     : undefined;
 };
 
+/** True if the definition path has a `{name}` that `params` gives no value. */
+const hasUnfilledParam = (
+  definitionPath: string,
+  params: Record<string, string> | undefined,
+): boolean =>
+  [...definitionPath.matchAll(/\{([^/}]+)\}/g)].some(
+    ([, name]) =>
+      name === undefined ||
+      params === undefined ||
+      !Object.hasOwn(params, name),
+  );
+
 /**
- * Gives the path of a breadcrumb with its params filled in. A path with `*` or
- * `**` left in it is taken from the current path: all of it for the current
- * page, or the segments a parent's path matches. Undefined if that fails.
+ * Gives the path of a breadcrumb with its params filled in. A definition path
+ * with `*`, `**` or a `{param}` without a value is taken from the current
+ * path: all of it for the current page, or the segments a parent's path
+ * matches when it has only `*`. Undefined if that fails.
  */
 const resolvePath = (
   breadcrumb: Breadcrumb<unknown>,
@@ -74,9 +88,14 @@ const resolvePath = (
   isCurrentPage: boolean,
 ): string | undefined => {
   const path = replacePathParams(breadcrumb.path, breadcrumb.params);
-  if (!path.includes("*")) return path;
+  // Checked on the definition path, so a param value with `*` is no wildcard
+  const hasWildcard = breadcrumb.path.includes("*");
+  const unfilled = hasUnfilledParam(breadcrumb.path, breadcrumb.params);
+  if (!hasWildcard && !unfilled) return path;
   if (currentPath === undefined) return undefined;
   if (isCurrentPage) return currentPath;
+  // A parent's `{param}` that the current path didn't fill has no value
+  if (unfilled) return undefined;
   // `**` matches any number of segments, so its part can't be told apart
   if (breadcrumb.path.includes("**")) return undefined;
   const segments = trimTrailingSlashes(breadcrumb.path).split("/").length;
@@ -109,7 +128,7 @@ const warnLeftOut = (path: string, reason: string) => {
  * in, after the origin and the base path, as an absolute URL. Characters that
  * a URL can't hold, like spaces, are encoded.
  * A breadcrumb without a name, or with an empty one, is left out. So is one
- * with a `*` or `**` that `currentPath` doesn't fill in. In development builds
+ * with a `*`, `**` or `{param}` that `currentPath` doesn't fill in. In development builds
  * a warning in the console names its path. The positions of the other items
  * stay in order, without gaps.
  * @param trail The trail, like the one from `useBreadcrumbTrail`
@@ -143,7 +162,7 @@ export const buildBreadcrumbJsonLd = <TMeta>(
     if (path === undefined) {
       warnLeftOut(
         breadcrumb.path,
-        "has a * or ** that the current path doesn't fill in",
+        "has a *, ** or {param} that the current path doesn't fill in",
       );
       return;
     }

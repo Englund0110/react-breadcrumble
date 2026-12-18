@@ -273,6 +273,41 @@ describe("buildBreadcrumbJsonLd", () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
+  test("leaves out a parent whose param the current path doesn't fill", () => {
+    const warn = mockWarn();
+    const list: Breadcrumb[] = [
+      { path: "/orgs/{orgId}", label: "Org" },
+      { path: "/projects/{projectId}", label: "Project", parent: "/orgs/acme" },
+    ];
+    const currentPath = "/projects/5";
+    expect(
+      buildBreadcrumbJsonLd(buildBreadcrumbTrail(currentPath, list), {
+        origin: "https://example.com",
+        currentPath,
+      }).itemListElement.map(({ item }) => item),
+    ).toStrictEqual(["https://example.com/projects/5"]);
+    expect(warn.mock.calls[0]?.[0]).toContain('"/orgs/{orgId}"');
+  });
+
+  test("keeps a breadcrumb whose param value has a *", () => {
+    const trail: Breadcrumb[] = [
+      { path: "/search/{query}", label: "Search", params: { query: "a*" } },
+      {
+        path: "/search/{query}/results",
+        label: "Results",
+        params: { query: "a*" },
+      },
+    ];
+    expect(
+      buildBreadcrumbJsonLd(trail, {
+        origin: "https://example.com",
+      }).itemListElement.map(({ item }) => item),
+    ).toStrictEqual([
+      "https://example.com/search/a*",
+      "https://example.com/search/a*/results",
+    ]);
+  });
+
   test("uses getName in place of the label", () => {
     const trail: Breadcrumb<{ key: string }>[] = [
       { path: "/", label: () => null, meta: { key: "home" } },
