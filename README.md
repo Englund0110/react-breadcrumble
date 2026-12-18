@@ -21,9 +21,9 @@ A flexible and easy-to-use library for managing breadcrumbs in React application
 
 See the following StackBlitz examples for full implementation:
 
-[With React Router v6.2](stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-react-router)
+[With React Router v6.2](https://stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-react-router)
 
-[With TanStack/Router](stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-tanstack-router)
+[With TanStack Router](https://stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-tanstack-router)
 
 ### Simple implementation
 
