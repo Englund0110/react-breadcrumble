@@ -15,7 +15,7 @@ import { WildcardDemo } from "../../../components/demos";
 | `*`       | One segment                | `/docs/*` matches `/docs/intro`                  |
 | `**`      | One or more segments       | `/docs/**` matches `/docs/intro` and `/docs/a/b` |
 
-If several definitions match, the most specific one wins: a static segment beats `{param}`, which beats `*`, which beats `**`. On a tie, the first one in the list wins.
+If several definitions match, the most specific one wins. A static segment beats `{param}`, which beats `*`, which beats `**`. On a tie, the first one in the list wins.
 
 ```ts
 const breadcrumbs: Breadcrumb[] = [
@@ -26,7 +26,7 @@ const breadcrumbs: Breadcrumb[] = [
 ];
 ```
 
-`/docs/intro` gives Intro, `/docs/setup` gives Page, and `/docs/a/b/c` gives Deep page:
+`/docs/intro` gives Intro, `/docs/setup` gives Page, and `/docs/a/b/c` gives Deep page.
 
 <WildcardDemo client:visible />
 

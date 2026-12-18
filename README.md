@@ -8,7 +8,7 @@
 
 Breadcrumbs for React, built from a list of paths and their parents. See the [documentation](https://englund0110.github.io/react-breadcrumble/).
 
-It doesn't depend on a router: you give it the current path and it gives you the trail. Labels can come from the path params, or a page can set them once its data has loaded. React is the only peer dependency.
+It doesn't depend on a router. You give it the current path, and it gives you the trail. Labels can come from the path params, or a page can set them once its data has loaded. React is the only peer dependency.
 
 ![The React Router example on a user's resume page, with the trail Home / Users / Jane Doe / Resume](.github/assets/breadcrumb-trail.png)
 
@@ -72,23 +72,23 @@ export function Breadcrumbs() {
 }
 ```
 
-On `/users/1` this renders Home › Users › User. Any router works: pass `useBreadcrumbTrail` the current path.
+On `/users/1` this renders Home › Users › User. Any router works, as long as you pass `useBreadcrumbTrail` the current path.
 
 ## API
 
-| Export                                                   | What it does                                                                                                           |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `BreadcrumbProvider`                                     | Holds the definitions (`breadcrumbs`) and an optional `basePath`. Follows changes to the list.                         |
-| `useBreadcrumbTrail(pathname)`                           | The trail for a path, from the root to the current page, with `params` filled in. Memoized.                            |
-| `useBreadcrumb(path, label, params?)`                    | Sets a breadcrumb's label while the component is mounted, and resets it on unmount.                                    |
-| `useBreadcrumbs()`                                       | The context: `breadcrumbs`, `setBreadcrumbs`, `updateBreadcrumb`, `resetBreadcrumb`, `getBreadcrumbTrail`, `basePath`. |
-| `BreadcrumbJsonLd`                                       | Renders the trail as a `schema.org/BreadcrumbList` for search engines.                                                 |
-| `buildBreadcrumbJsonLd(trail, options)`                  | The `BreadcrumbList` object, to render yourself.                                                                       |
-| `buildBreadcrumbTrail(currentPath, definitions, trail?)` | Builds a trail without the provider.                                                                                   |
-| `matchBreadcrumbByPath(path, definitions)`               | The most specific definition that matches a path, or `undefined`.                                                      |
-| `replacePathParams(path, params?)`                       | Fills `{name}` in a path: `/users/{id}` with `{ id: "1" }` gives `/users/1`.                                           |
-| `stripBasePath(path, basePath)`                          | Removes a base path: `/app/users` with `/app` gives `/users`.                                                          |
-| `BreadcrumbContext`                                      | The React context behind the hooks.                                                                                    |
+| Export                                                   | What it does                                                                                                                       |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `BreadcrumbProvider`                                     | Holds the definitions (`breadcrumbs`) and an optional `basePath`. Follows changes to the list.                                     |
+| `useBreadcrumbTrail(pathname)`                           | The trail for a path, from the root to the current page, with `params` filled in. Memoized.                                        |
+| `useBreadcrumb(path, label, params?)`                    | Sets a breadcrumb's label while the component is mounted, and resets it on unmount.                                                |
+| `useBreadcrumbs()`                                       | Returns the context with `breadcrumbs`, `setBreadcrumbs`, `updateBreadcrumb`, `resetBreadcrumb`, `getBreadcrumbTrail`, `basePath`. |
+| `BreadcrumbJsonLd`                                       | Renders the trail as a `schema.org/BreadcrumbList` for search engines.                                                             |
+| `buildBreadcrumbJsonLd(trail, options)`                  | The `BreadcrumbList` object, to render yourself.                                                                                   |
+| `buildBreadcrumbTrail(currentPath, definitions, trail?)` | Builds a trail without the provider.                                                                                               |
+| `matchBreadcrumbByPath(path, definitions)`               | The most specific definition that matches a path, or `undefined`.                                                                  |
+| `replacePathParams(path, params?)`                       | Fills `{name}` in a path, so `/users/{id}` with `{ id: "1" }` gives `/users/1`.                                                    |
+| `stripBasePath(path, basePath)`                          | Removes a base path, so `/app/users` with `/app` gives `/users`.                                                                   |
+| `BreadcrumbContext`                                      | The React context behind the hooks.                                                                                                |
 
 ## Path patterns
 
@@ -98,7 +98,7 @@ On `/users/1` this renders Home › Users › User. Any router works: pass `useB
 | `*`       | One segment                | `/docs/*` matches `/docs/intro`                  |
 | `**`      | One or more segments       | `/docs/**` matches `/docs/intro` and `/docs/a/b` |
 
-If several definitions match, the most specific one wins: a static segment beats `{param}`, which beats `*`, which beats `**`. Trailing slashes are ignored.
+If several definitions match, the most specific one wins. A static segment beats `{param}`, which beats `*`, which beats `**`. Trailing slashes are ignored.
 
 ## Guides
 

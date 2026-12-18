@@ -19,11 +19,11 @@ function User() {
 }
 ```
 
-The first argument is the definition path, not the current path. Edit the name below to see the trail follow it:
+The first argument is the definition path, not the current path. Edit the name below to see the trail follow it.
 
 <DynamicLabelDemo client:visible />
 
-Params passed to `useBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work. They are compared by value, so a new object on each render is fine:
+Params passed to `useBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work. They are compared by value, so a new object on each render is fine.
 
 ```ts
 useBreadcrumb(

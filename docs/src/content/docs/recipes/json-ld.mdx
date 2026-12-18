@@ -9,7 +9,7 @@ description: Render the trail as a schema.org BreadcrumbList.
 <BreadcrumbJsonLd pathname={pathname} origin="https://example.com" />
 ```
 
-For `/users/1`, it renders:
+For `/users/1`, it renders the following.
 
 ```json
 {
@@ -58,6 +58,6 @@ To get the object without rendering it, for example to put it in the page head w
 
 ## URLs
 
-The URLs are built from the definition paths with `replacePathParams`, and characters a URL can't hold, like spaces in params, are encoded. So are `#`, `?` and a lone `%` in a param. The current page gets the current path as its URL. Pass `origin` with its scheme, like `https://example.com`: without it, development builds warn in the console.
+The URLs are built from the definition paths with `replacePathParams`, and characters a URL can't hold, like spaces in params, are encoded. So are `#`, `?` and a lone `%` in a param. The current page gets the current path as its URL. Pass `origin` with its scheme, like `https://example.com`. Without it, development builds warn in the console.
 
-A breadcrumb whose path has `*` or `**` gets its URL from the current path: the current page gets the whole path, and a parent with `*` the part of it that its path matches. A parent with `**` is left out, because the part it matches can't be told apart. `buildBreadcrumbJsonLd` does this when you pass `currentPath`, the path without the base path. Without it, such breadcrumbs are left out. A parent with a `{param}` that the current path doesn't fill in is left out too.
+A breadcrumb whose path has `*` or `**` gets its URL from the current path. The current page gets the whole path, and a parent with `*` the part of it that its path matches. A parent with `**` is left out, because the part it matches can't be told apart. `buildBreadcrumbJsonLd` does this when you pass `currentPath`, the path without the base path. Without it, such breadcrumbs are left out. A parent with a `{param}` that the current path doesn't fill in is left out too.

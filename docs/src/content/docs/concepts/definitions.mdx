@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-A definition is one breadcrumb: the page it belongs to and how it is labelled.
+A definition is one breadcrumb. It says which page it belongs to and how it is labelled.
 
 ```ts
 interface Breadcrumb<TMeta = unknown> {
@@ -27,7 +27,7 @@ interface Breadcrumb<TMeta = unknown> {
 | `meta`   | Data of your own, like an icon or an i18n key. See [metadata](../../recipes/metadata/).               |
 | `hidden` | Leaves the breadcrumb out of its children's trails. See [hidden breadcrumbs](../../recipes/hidden/).  |
 
-The `path` identifies a definition: two definitions should not have the same path. Labels don't need to be unique.
+The `path` identifies a definition, so two definitions should not have the same path. Labels don't need to be unique.
 
 ## Matching a path
 
@@ -37,6 +37,6 @@ For a path like `/users/1`, the provider finds the definition whose `path` match
 
 The provider follows changes to the `breadcrumbs` prop. When a new list is passed, the breadcrumbs come from the new list, and breadcrumbs set with `setBreadcrumbs` are replaced.
 
-The provider compares the list by content: path, label, parent, params, `meta` and `hidden`. A new list with the same contents, like one written inline, changes nothing. A `meta` object is compared one level deep. A function label, or a value inside `meta` such as an element, is new on each render and is compared by reference, so define such a list outside the component, or wrap it in `useMemo`.
+The provider compares the list by content, meaning path, label, parent, params, `meta` and `hidden`. A new list with the same contents, like one written inline, changes nothing. A `meta` object is compared one level deep. A function label, or a value inside `meta` such as an element, is new on each render and is compared by reference, so define such a list outside the component, or wrap it in `useMemo`.
 
 A breadcrumb changed with `updateBreadcrumb` keeps its label and params until `resetBreadcrumb` is called for its path. If the path is removed from the list and added back, it gets the changed label and params again. If `setBreadcrumbs` gives the path another label or params, the change is dropped.

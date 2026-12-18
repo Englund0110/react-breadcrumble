@@ -53,7 +53,7 @@ useBreadcrumb("/users/{id}", user?.name ?? "");
 
 ### `useBreadcrumbs()`
 
-Returns the context:
+Returns the context, with these members.
 
 | Member                                   | Description                                                                        |
 | ---------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -106,7 +106,7 @@ stripBasePath("/other", "/app"); // undefined
 
 ### `buildBreadcrumbJsonLd(trail, options)`
 
-Returns the `BreadcrumbList` object for a trail, to put in the page head with your framework. Options: `origin`, `basePath`, `currentPath` and `getName`. Escape `<` before you put the JSON in a script element yourself.
+Returns the `BreadcrumbList` object for a trail, to put in the page head with your framework. The options are `origin`, `basePath`, `currentPath` and `getName`. Escape `<` before you put the JSON in a script element yourself.
 
 ## Context
 

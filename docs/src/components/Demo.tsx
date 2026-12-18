@@ -91,7 +91,7 @@ interface DemoProps<TMeta> {
 }
 
 /**
- * A live demo: a `BreadcrumbProvider` with the given definitions, an address
+ * A live demo with a `BreadcrumbProvider` with the given definitions, an address
  * bar, buttons to go to each path, and the trail for the current path.
  */
 export const Demo = <TMeta,>({

@@ -13,13 +13,13 @@ A segment written as `{name}` in a definition path matches any one segment and r
 
 Each breadcrumb in the trail gets `params` filled in from the current path. For `/users/123/posts`, the `/users/{id}` breadcrumb gets `{ id: "123" }`. Values are taken from the path as they are, without decoding.
 
-Params are filled in by name, so a parent gets the values of the params it shares with the current page. Use a name only once in a definition path: `/users/{userId}/posts/{postId}`, not `/users/{id}/posts/{id}`. Of a name used twice, only the first value is read.
+Params are filled in by name, so a parent gets the values of the params it shares with the current page. Use a name only once in a definition path, like `/users/{userId}/posts/{postId}` and not `/users/{id}/posts/{id}`. Of a name used twice, only the first value is read.
 
 Params in a definition's `params`, or passed to `useBreadcrumb`, take precedence over the values from the path.
 
 ## Links
 
-`replacePathParams` fills the params into the definition path, so the link goes to the right page:
+`replacePathParams` fills the params into the definition path, so the link goes to the right page.
 
 ```ts
 replacePathParams("/users/{id}", { id: "123" }); // "/users/123"
@@ -29,7 +29,7 @@ Names without a value are left as they are.
 
 ## Function labels
 
-A label can be a function of the params. It returns a `ReactNode`, so it can return a string or an element:
+A label can be a function of the params. It returns a `ReactNode`, so it can return a string or an element.
 
 ```ts
 const breadcrumbs: Breadcrumb[] = [
@@ -43,7 +43,7 @@ const breadcrumbs: Breadcrumb[] = [
 ];
 ```
 
-The trail keeps the function in `label`. Call it with `breadcrumb.params` when rendering:
+The trail keeps the function in `label`. Call it with `breadcrumb.params` when rendering.
 
 ```tsx
 const label =

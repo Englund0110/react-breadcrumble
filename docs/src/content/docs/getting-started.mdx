@@ -50,7 +50,7 @@ const breadcrumbs: Breadcrumb[] = [
 
 ## Add the provider
 
-Wrap the app in `BreadcrumbProvider`:
+Wrap the app in `BreadcrumbProvider`.
 
 ```tsx
 <BreadcrumbProvider breadcrumbs={breadcrumbs}>
@@ -60,7 +60,7 @@ Wrap the app in `BreadcrumbProvider`:
 
 ## Render the trail
 
-`useBreadcrumbTrail` returns the trail for a path, from the root to the current page. Get the path from your router, and use `replacePathParams` to build the links:
+`useBreadcrumbTrail` returns the trail for a path, from the root to the current page. Get the path from your router, and use `replacePathParams` to build the links.
 
 ```tsx
 import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
@@ -85,7 +85,7 @@ export const Breadcrumbs = () => {
 };
 ```
 
-Try it with the paths below:
+Try it with the paths below.
 
 <BasicDemo client:visible />
 

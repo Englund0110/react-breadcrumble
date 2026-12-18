@@ -3,7 +3,7 @@ import { useBreadcrumb, type Breadcrumb } from "react-breadcrumble";
 import { Demo, DemoLink, useDemoLocation } from "./Demo";
 
 // Each demo is a component without props, so Astro can render it as an
-// island: function labels can't be passed from a page as props.
+// island. Function labels can't be passed from a page as props.
 
 const basic: Breadcrumb[] = [
   { label: "Home", path: "/" },
