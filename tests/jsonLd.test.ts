@@ -331,13 +331,24 @@ describe("buildBreadcrumbJsonLd", () => {
     ).toBe("https://example.com/users/1/posts/2");
   });
 
-  test("warns about an origin without a scheme", () => {
+  test.each([
+    { origin: "example.com" },
+    { origin: "localhost:3000" },
+    { origin: "example.com:8080" },
+  ])("warns about the origin $origin without a scheme", ({ origin }) => {
     const warn = mockWarn();
-    buildBreadcrumbJsonLd([{ path: "/users", label: "Users" }], {
-      origin: "example.com",
-    });
+    buildBreadcrumbJsonLd([{ path: "/users", label: "Users" }], { origin });
     expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0]?.[0]).toContain('"example.com"');
+    expect(warn.mock.calls[0]?.[0]).toContain(`"${origin}"`);
+  });
+
+  test.each([
+    { origin: "https://example.com" },
+    { origin: "http://localhost:3000" },
+  ])("doesn't warn about the origin $origin", ({ origin }) => {
+    const warn = mockWarn();
+    buildBreadcrumbJsonLd([{ path: "/users", label: "Users" }], { origin });
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test("adds a leading slash to a base path without one", () => {
