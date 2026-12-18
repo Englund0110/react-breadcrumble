@@ -25,6 +25,8 @@ See the following StackBlitz examples for full implementation:
 
 [With TanStack Router](https://stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-tanstack-router)
 
+The examples are in [`examples/`](examples).
+
 ### Simple implementation
 
 Wrap the application with BreadcrumbProvider and pass in the list of breadcrumb definitions.
