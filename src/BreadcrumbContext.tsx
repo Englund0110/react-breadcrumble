@@ -5,7 +5,7 @@ import {
   type BreadcrumbLabel,
   type BreadcrumbProviderProps,
 } from "./types";
-import { buildBreadcrumbTrail } from "./utils";
+import { buildBreadcrumbTrail, stripBasePath } from "./utils";
 
 export const BreadcrumbContext = createContext<
   BreadcrumbContextType | undefined
@@ -14,6 +14,7 @@ export const BreadcrumbContext = createContext<
 export const BreadcrumbProvider = ({
   children,
   breadcrumbs: initialBreadcrumbs,
+  basePath = "",
 }: BreadcrumbProviderProps) => {
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>(
     initialBreadcrumbs || [],
@@ -56,12 +57,14 @@ export const BreadcrumbProvider = ({
 
   /**
    * Method to get the breadcrumb trail for a given path.
+   * The base path is removed first. A path outside it gives an empty trail.
    */
   const getBreadcrumbTrail = useCallback(
     (currentPath: string) => {
-      return buildBreadcrumbTrail(currentPath, breadcrumbs);
+      const path = stripBasePath(currentPath, basePath);
+      return path === undefined ? [] : buildBreadcrumbTrail(path, breadcrumbs);
     },
-    [breadcrumbs],
+    [breadcrumbs, basePath],
   );
 
   // Memoized so components using the context only re-render when it changes

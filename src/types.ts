@@ -38,5 +38,12 @@ export interface BreadcrumbContextType {
  */
 export interface BreadcrumbProviderProps {
   breadcrumbs?: Breadcrumb[];
+  /**
+   * Base path of an app served under a subpath, like `/app`. It is removed
+   * from the path passed to `getBreadcrumbTrail` before matching, so the
+   * definitions are written without it. A path outside the base path gives
+   * an empty trail.
+   */
+  basePath?: string | undefined;
   children: React.ReactNode;
 }
