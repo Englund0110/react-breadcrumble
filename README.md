@@ -53,13 +53,11 @@ Create a component that dynamically generates the breadcrumb trail based on the 
 ```typescript
 // Breadcrumbs.tsx
 import { Link, useRouterState } from "@tanstack/react-router";
-import { replacePathParams, useBreadcrumbs } from "react-breadcrumble";
+import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
 
 export const Breadcrumbs = () => {
   const router = useRouterState();
-  const { getBreadcrumbTrail } = useBreadcrumbs();
-
-  const trail = getBreadcrumbTrail(router.location.pathname);
+  const trail = useBreadcrumbTrail(router.location.pathname);
 
   return (
     <ul className="breadcrumb">
@@ -86,7 +84,9 @@ export const Breadcrumbs = () => {
 };
 ```
 
-`getBreadcrumbTrail` fills in `params` for each breadcrumb in the trail from the current path. For `/users/123/posts`, the `/users/{id}` breadcrumb gets `{ id: "123" }`, so `replacePathParams` gives `/users/123`. Values are taken from the path as they are, without decoding.
+`useBreadcrumbTrail` returns the trail for a path. It is memoized, and built again only when the path, the breadcrumbs or the provider's `basePath` change. To get a trail outside rendering, like in an event handler, use `getBreadcrumbTrail` from `useBreadcrumbs`. It builds the trail on each call.
+
+Each breadcrumb in the trail gets `params` filled in from the current path. For `/users/123/posts`, the `/users/{id}` breadcrumb gets `{ id: "123" }`, so `replacePathParams` gives `/users/123`. Values are taken from the path as they are, without decoding.
 
 Params are filled in by name, so use a name only once in a definition path: `/users/{userId}/posts/{postId}`, not `/users/{id}/posts/{id}`. Of a name used twice, only the first value is read.
 
@@ -129,11 +129,11 @@ const breadcrumbs: Breadcrumb[] = [
 ];
 ```
 
-`getBreadcrumbTrail` keeps the function in `label`. Call it with `breadcrumb.params` when rendering, as the `Breadcrumbs` component above does. For `/users/123`, the label above gives `User 123`.
+The trail keeps the function in `label`. Call it with `breadcrumb.params` when rendering, as the `Breadcrumbs` component above does. For `/users/123`, the label above gives `User 123`.
 
 ### Metadata
 
-`meta` holds data of your own, like an icon or an i18n key. The library passes it along to the trail and doesn't read it. Give its type as the type parameter of `Breadcrumb` and `useBreadcrumbs`:
+`meta` holds data of your own, like an icon or an i18n key. The library passes it along to the trail and doesn't read it. Give its type as the type parameter of `Breadcrumb`, `useBreadcrumbs` and `useBreadcrumbTrail`:
 
 ```typescript
 interface Meta {
@@ -144,10 +144,10 @@ const breadcrumbs: Breadcrumb<Meta>[] = [
   { label: "Users", path: "/users", meta: { icon: "users" } },
 ];
 
-const { getBreadcrumbTrail } = useBreadcrumbs<Meta>();
+const trail = useBreadcrumbTrail<Meta>(pathname);
 ```
 
-`useBreadcrumbs<Meta>()` doesn't check the type: it must match the `meta` of the breadcrumbs passed to the provider.
+`useBreadcrumbTrail<Meta>()` and `useBreadcrumbs<Meta>()` don't check the type: it must match the `meta` of the breadcrumbs passed to the provider.
 
 The provider compares `meta` one level deep. A string like the icon name above can be written inline. A value that is new on each render, like an element (`icon: <UsersIcon />`), an array or a nested object, makes the list look changed on every render, so the provider replaces breadcrumbs set with `setBreadcrumbs` each time. Define such a list outside the component, or wrap it in `useMemo`:
 

@@ -6,9 +6,13 @@ import {
   BreadcrumbContext,
   BreadcrumbProvider,
 } from "../src/BreadcrumbContext";
-import { useBreadcrumb, useBreadcrumbs } from "../src/hooks";
+import {
+  useBreadcrumb,
+  useBreadcrumbs,
+  useBreadcrumbTrail,
+} from "../src/hooks";
 import type { Breadcrumb, BreadcrumbContextType } from "../src/types";
-import { definitions } from "./fixtures";
+import { definitions, paths } from "./fixtures";
 
 afterEach(() => {
   cleanup();
@@ -216,5 +220,143 @@ describe("useBreadcrumb", () => {
     expect(value.resetBreadcrumb).toHaveBeenCalledExactlyOnceWith(
       "/users/{id}",
     );
+  });
+});
+
+// Calls useBreadcrumbTrail, and returns the context to change the breadcrumbs
+const renderUseBreadcrumbTrail = (
+  initialProps: { pathname: string },
+  providerProps: { breadcrumbs?: Breadcrumb[]; basePath?: string } = {},
+) =>
+  renderHook(
+    ({ pathname }: { pathname: string }) => ({
+      trail: useBreadcrumbTrail(pathname),
+      context: useBreadcrumbs(),
+    }),
+    {
+      initialProps,
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <BreadcrumbProvider
+          breadcrumbs={providerProps.breadcrumbs ?? definitions}
+          basePath={providerProps.basePath}
+        >
+          {children}
+        </BreadcrumbProvider>
+      ),
+    },
+  );
+
+describe("useBreadcrumbTrail", () => {
+  test("throws outside a BreadcrumbProvider", () => {
+    // React logs the error thrown during render; keep the test output clean
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(() => renderHook(() => useBreadcrumbTrail("/"))).toThrow(
+      "useBreadcrumbs must be used within a BreadcrumbProvider",
+    );
+  });
+
+  test("returns the trail for the pathname", () => {
+    const { result } = renderUseBreadcrumbTrail({ pathname: "/users/1" });
+    expect(paths(result.current.trail)).toStrictEqual([
+      "/",
+      "/users",
+      "/users/{id}",
+    ]);
+    expect(result.current.trail.at(-1)?.params).toStrictEqual({ id: "1" });
+  });
+
+  test("removes the provider's base path", () => {
+    const { result } = renderUseBreadcrumbTrail(
+      { pathname: "/app/users" },
+      { basePath: "/app" },
+    );
+    expect(paths(result.current.trail)).toStrictEqual(["/", "/users"]);
+  });
+
+  test("returns the same trail when nothing changes", () => {
+    const { result, rerender } = renderUseBreadcrumbTrail({
+      pathname: "/users/1",
+    });
+    const { trail } = result.current;
+    rerender({ pathname: "/users/1" });
+    expect(result.current.trail).toBe(trail);
+  });
+
+  test("doesn't build the trail again when nothing changes", () => {
+    const getBreadcrumbTrail = vi.fn(() => []);
+    const value: BreadcrumbContextType = {
+      breadcrumbs: [],
+      setBreadcrumbs: () => undefined,
+      updateBreadcrumb: () => undefined,
+      resetBreadcrumb: () => undefined,
+      getBreadcrumbTrail,
+    };
+    const { rerender } = renderHook(
+      ({ pathname }: { pathname: string }) => useBreadcrumbTrail(pathname),
+      {
+        initialProps: { pathname: "/users/1" },
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbContext.Provider value={value}>
+            {children}
+          </BreadcrumbContext.Provider>
+        ),
+      },
+    );
+    rerender({ pathname: "/users/1" });
+    expect(getBreadcrumbTrail).toHaveBeenCalledExactlyOnceWith("/users/1");
+  });
+
+  test("builds a new trail when the pathname changes", () => {
+    const { result, rerender } = renderUseBreadcrumbTrail({
+      pathname: "/users/1",
+    });
+    rerender({ pathname: "/about" });
+    expect(paths(result.current.trail)).toStrictEqual(["/about"]);
+  });
+
+  test("builds a new trail when a breadcrumb is updated", () => {
+    const { result } = renderUseBreadcrumbTrail({ pathname: "/users/1" });
+    act(() => result.current.context.updateBreadcrumb("/users/{id}", "Jane"));
+    expect(result.current.trail.at(-1)?.label).toBe("Jane");
+  });
+
+  test("builds a new trail when the breadcrumbs prop changes", () => {
+    // The wrapper reads the list when it renders, so a rerender passes the new one
+    let breadcrumbs = definitions;
+    const { result, rerender } = renderHook(
+      () => useBreadcrumbTrail("/users/1"),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider breadcrumbs={breadcrumbs}>
+            {children}
+          </BreadcrumbProvider>
+        ),
+      },
+    );
+    breadcrumbs = [
+      { path: "/", label: "Home" },
+      { path: "/users/{id}", label: "User", parent: "/" },
+    ];
+    rerender();
+    expect(paths(result.current)).toStrictEqual(["/", "/users/{id}"]);
+  });
+
+  test("gives meta the type passed in", () => {
+    const { result } = renderHook(
+      () => useBreadcrumbTrail<{ icon: string }>("/"),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider
+            breadcrumbs={[{ path: "/", label: "Home", meta: { icon: "home" } }]}
+          >
+            {children}
+          </BreadcrumbProvider>
+        ),
+      },
+    );
+    expectTypeOf(result.current).toEqualTypeOf<
+      Breadcrumb<{ icon: string }>[]
+    >();
+    expect(result.current[0]?.meta).toStrictEqual({ icon: "home" });
   });
 });
