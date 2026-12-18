@@ -308,6 +308,46 @@ describe("buildBreadcrumbJsonLd", () => {
     ]);
   });
 
+  test.each([
+    { tag: "c#", expected: "https://example.com/tags/c%23" },
+    { tag: "what?", expected: "https://example.com/tags/what%3F" },
+    { tag: "100%", expected: "https://example.com/tags/100%25" },
+  ])("encodes the param $tag as $expected", ({ tag, expected }) => {
+    const [item] = buildBreadcrumbJsonLd(
+      [{ path: "/tags/{tag}", label: "Tag", params: { tag } }],
+      { origin: "https://example.com" },
+    ).itemListElement;
+    expect(item?.item).toBe(expected);
+  });
+
+  test("takes the URL of the current page from the current path", () => {
+    const currentPath = "/users/1/posts/2";
+    const trail = buildBreadcrumbTrail(currentPath, definitions);
+    expect(
+      buildBreadcrumbJsonLd(trail, {
+        origin: "https://example.com",
+        currentPath,
+      }).itemListElement.at(-1)?.item,
+    ).toBe("https://example.com/users/1/posts/2");
+  });
+
+  test("warns about an origin without a scheme", () => {
+    const warn = mockWarn();
+    buildBreadcrumbJsonLd([{ path: "/users", label: "Users" }], {
+      origin: "example.com",
+    });
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0]?.[0]).toContain('"example.com"');
+  });
+
+  test("adds a leading slash to a base path without one", () => {
+    const [item] = buildBreadcrumbJsonLd([{ path: "/users", label: "Users" }], {
+      origin: "https://example.com",
+      basePath: "app",
+    }).itemListElement;
+    expect(item?.item).toBe("https://example.com/app/users");
+  });
+
   test("uses getName in place of the label", () => {
     const trail: Breadcrumb<{ key: string }>[] = [
       { path: "/", label: () => null, meta: { key: "home" } },
