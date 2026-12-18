@@ -11,19 +11,8 @@ import {
   type BreadcrumbLabel,
   type BreadcrumbProviderProps,
 } from "./types";
+import { isDevelopment } from "./env";
 import { buildBreadcrumbTrail, stripBasePath } from "./utils";
-
-// Bundlers replace `process.env.NODE_ENV`, so it must stay one expression.
-// Without a bundler, `process` is not defined in a browser.
-declare const process: { env: { NODE_ENV?: string } };
-
-const isDevelopment = () => {
-  try {
-    return process.env.NODE_ENV !== "production";
-  } catch {
-    return false;
-  }
-};
 
 const noBreadcrumbs: Breadcrumb[] = [];
 
@@ -221,8 +210,15 @@ export const BreadcrumbProvider = <TMeta,>({
       updateBreadcrumb,
       resetBreadcrumb,
       getBreadcrumbTrail,
+      basePath,
     }),
-    [breadcrumbs, updateBreadcrumb, resetBreadcrumb, getBreadcrumbTrail],
+    [
+      breadcrumbs,
+      updateBreadcrumb,
+      resetBreadcrumb,
+      getBreadcrumbTrail,
+      basePath,
+    ],
   );
 
   return (

@@ -172,6 +172,59 @@ const breadcrumbs: Breadcrumb[] = [
 
 On its own path, a hidden breadcrumb is still the last item of the trail, so the last item is always the current page: `/users` gives Home › Users.
 
+### JSON-LD for search engines
+
+`BreadcrumbJsonLd` renders the trail for a path as a [`schema.org/BreadcrumbList`](https://schema.org/BreadcrumbList) in a `<script type="application/ld+json">` element, so search engines can show the trail in results. Pass the site's origin for the absolute URLs. The provider's `basePath` is added to them.
+
+```typescript
+<BreadcrumbJsonLd pathname={pathname} origin="https://example.com" />
+```
+
+For `/users/1`, it renders:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://example.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Users",
+      "item": "https://example.com/users"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Jane",
+      "item": "https://example.com/users/1"
+    }
+  ]
+}
+```
+
+A string label is used as the name as it is. A function label is called with the breadcrumb's params, and used if it returns a string or a number. To name breadcrumbs another way, like from an i18n key in `meta`, pass `getName`. A breadcrumb without a name is left out, and in development builds a warning in the console names its path.
+
+```typescript
+<BreadcrumbJsonLd
+  pathname={pathname}
+  origin="https://example.com"
+  getName={(breadcrumb) => (breadcrumb.meta ? t(breadcrumb.meta.key) : undefined)}
+/>
+```
+
+To get the object without rendering it, for example to put it in the page head with your framework, use `buildBreadcrumbJsonLd(trail, { origin, basePath, currentPath, getName })`. Escape `<` before you put the JSON in a script element yourself.
+
+The URLs are built from the definition paths with `replacePathParams`, like the links above, and characters a URL can't hold, like spaces in params, are encoded. A breadcrumb whose path has `*` or `**` gets its URL from the current path: the current page gets the whole path, and a parent with `*` the part of it that its path matches. A parent with `**` is left out, because the part it matches can't be told apart. `buildBreadcrumbJsonLd` does this when you pass `currentPath`, the path without the base path. Without it, such breadcrumbs are left out.
+
+A breadcrumb with an empty name is left out too, so a label set to `""` while data loads doesn't end up in the JSON-LD.
+
 ### Update breadcrumb dynamically
 
 To update a breadcrumb label based on external data (e.g., user details), use the `useBreadcrumb` hook. It sets the label while the component is mounted, updates it when the label or params change, and resets the breadcrumb to its initial state on unmount.
