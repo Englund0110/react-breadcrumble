@@ -116,7 +116,7 @@ The provider follows changes to the `breadcrumbs` prop. When a new list is passe
 
 A breadcrumb changed with `updateBreadcrumb` keeps its label and params until `resetBreadcrumb` is called for its path. `useBreadcrumb` calls it on unmount, so its label stays while the component is mounted. If the path is removed from the list and added back, the breadcrumb gets the changed label and params again. If `setBreadcrumbs` gives the path another label or params, the change is dropped.
 
-The provider compares the list by content: path, label, parent and params. A new list with the same contents, like one written inline, changes nothing. A function label written inline is a new function on each render, so define a list with function labels outside the component, or wrap it in `useMemo`.
+The provider compares the list by content: path, label, parent, params, `meta` and `hidden`. A new list with the same contents, like one written inline, changes nothing. A `meta` object is compared one level deep, so `meta: { icon: "users" }` written inline is fine. A function label, or a value inside `meta` such as an element, is new on each render and is compared by reference, so define such a list outside the component, or wrap it in `useMemo`.
 
 ### Function labels
 
@@ -130,6 +130,36 @@ const breadcrumbs: Breadcrumb[] = [
 ```
 
 `getBreadcrumbTrail` keeps the function in `label`. Call it with `breadcrumb.params` when rendering, as the `Breadcrumbs` component above does. For `/users/123`, the label above gives `User 123`.
+
+### Metadata
+
+`meta` holds data of your own, like an icon or an i18n key. The library passes it along to the trail and doesn't read it. Give its type as the type parameter of `Breadcrumb` and `useBreadcrumbs`:
+
+```typescript
+interface Meta {
+  icon: string;
+}
+
+const breadcrumbs: Breadcrumb<Meta>[] = [
+  { label: "Users", path: "/users", meta: { icon: "users" } },
+];
+
+const { getBreadcrumbTrail } = useBreadcrumbs<Meta>();
+```
+
+`useBreadcrumbs<Meta>()` doesn't check the type: it must match the `meta` of the breadcrumbs passed to the provider.
+
+### Hidden breadcrumbs
+
+A breadcrumb with `hidden: true` is left out of the trail, but it still matches its path and links its children to its parent. With the list below, `/users/1` gives the trail Home › User:
+
+```typescript
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Home", path: "/" },
+  { label: "Users", path: "/users", parent: "/", hidden: true },
+  { label: "User", path: "/users/{id}", parent: "/users" },
+];
+```
 
 ### Update breadcrumb dynamically
 

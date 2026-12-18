@@ -37,6 +37,26 @@ const sameParams = (
     Object.keys(a).length === Object.keys(b).length &&
     Object.keys(a).every((key) => a[key] === b[key]));
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+};
+
+/**
+ * Compares two `meta` values. Plain objects are compared one level deep, so a
+ * `meta` object written inline is no change. Anything else by reference.
+ */
+const sameMeta = (a: unknown, b: unknown) => {
+  if (a === b) return true;
+  if (!isPlainObject(a) || !isPlainObject(b)) return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key])
+  );
+};
+
 /** Compares two lists of definitions by content, so a new equal list is no change. */
 const sameDefinitions = (a: Breadcrumb[], b: Breadcrumb[]) =>
   a === b ||
@@ -48,6 +68,8 @@ const sameDefinitions = (a: Breadcrumb[], b: Breadcrumb[]) =>
         x.path === y.path &&
         x.label === y.label &&
         x.parent === y.parent &&
+        sameMeta(x.meta, y.meta) &&
+        x.hidden === y.hidden &&
         sameParams(x.params, y.params)
       );
     }));
@@ -86,11 +108,13 @@ export const BreadcrumbContext = createContext<
   BreadcrumbContextType | undefined
 >(undefined);
 
-export const BreadcrumbProvider = ({
+export const BreadcrumbProvider = <TMeta,>({
   children,
-  breadcrumbs: definitions = noBreadcrumbs,
+  breadcrumbs: definitionsProp,
   basePath = "",
-}: BreadcrumbProviderProps) => {
+}: BreadcrumbProviderProps<TMeta>) => {
+  // `meta` is only passed along, so the state can hold it as `unknown`
+  const definitions: Breadcrumb[] = definitionsProp ?? noBreadcrumbs;
   const [state, setState] = useState<BreadcrumbState>(() => ({
     definitions,
     breadcrumbs: definitions,

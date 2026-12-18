@@ -94,6 +94,19 @@ describe("BreadcrumbProvider", () => {
     ]);
   });
 
+  test.each([
+    { name: "hidden", change: { hidden: true } },
+    { name: "meta", change: { meta: { icon: "a" } } },
+  ])("follows a change to $name in the breadcrumbs passed in", ({ change }) => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    setList([{ path: "/a", label: "A", ...change }]);
+    expect(result.current.breadcrumbs).toStrictEqual([
+      { path: "/a", label: "A", ...change },
+    ]);
+  });
+
   test("keeps updated labels and params for paths that still exist", () => {
     const { result, setList } = renderChangingBreadcrumbs([
       { path: "/a", label: "A" },
@@ -186,6 +199,16 @@ describe("BreadcrumbProvider", () => {
     expect(result.current).toBe(before);
   });
 
+  test("keeps its state when given a new meta object with the same values", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A", meta: { icon: "a" } },
+    ]);
+    act(() => result.current.setBreadcrumbs([{ path: "/x", label: "X" }]));
+    const before = result.current;
+    setList([{ path: "/a", label: "A", meta: { icon: "a" } }]);
+    expect(result.current).toBe(before);
+  });
+
   test("applies the new definition to a breadcrumb set with useBreadcrumb", () => {
     let list: Breadcrumb[] = [
       { path: "/users", label: "Users" },
@@ -271,6 +294,17 @@ describe("BreadcrumbProvider", () => {
         parent: "/users",
         params: { id: "1" },
       });
+    });
+
+    test("keeps the meta and hidden of the breadcrumb", () => {
+      const meta = { icon: "user" };
+      const { result } = renderBreadcrumbs([
+        { path: "/users/{id}", label: "User", meta, hidden: true },
+      ]);
+      act(() => result.current.updateBreadcrumb("/users/{id}", "Alice"));
+      const user = find(result.current.breadcrumbs, "/users/{id}");
+      expect(user?.meta).toBe(meta);
+      expect(user?.hidden).toBe(true);
     });
 
     test("leaves the other breadcrumbs unchanged", () => {
@@ -437,6 +471,17 @@ describe("BreadcrumbProvider", () => {
       );
       const user = result.current.getBreadcrumbTrail("/users/1").at(-1);
       expect(user?.params).toStrictEqual({ id: "9" });
+    });
+
+    test("leaves out hidden breadcrumbs", () => {
+      const { result } = renderBreadcrumbs([
+        { path: "/", label: "Home" },
+        { path: "/users", label: "Users", parent: "/", hidden: true },
+        { path: "/users/{id}", label: "User", parent: "/users" },
+      ]);
+      expect(
+        paths(result.current.getBreadcrumbTrail("/users/1")),
+      ).toStrictEqual(["/", "/users/{id}"]);
     });
 
     test("uses breadcrumbs set with setBreadcrumbs", () => {

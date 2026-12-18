@@ -166,6 +166,11 @@ describe("matchBreadcrumbByPath", () => {
     expect(matchBreadcrumbByPath(path, list)?.path).toBe(expected);
     expect(matchBreadcrumbByPath(path, list.toReversed())?.path).toBe(expected);
   });
+
+  test("matches a hidden breadcrumb", () => {
+    const list: Breadcrumb[] = [{ path: "/a", label: "A", hidden: true }];
+    expect(matchBreadcrumbByPath("/a", list)?.path).toBe("/a");
+  });
 });
 
 describe("stripBasePath", () => {
@@ -362,6 +367,51 @@ describe("buildBreadcrumbTrail", () => {
       { repo: "abc" },
       { repo: "abc", file: "intro" },
     ]);
+  });
+
+  test.each([
+    { path: "/users/1/posts", expected: ["/", "/users/{id}/posts"] },
+    { path: "/users/1", expected: ["/"] },
+    { path: "/users", expected: ["/"] },
+  ])(
+    "leaves hidden breadcrumbs out of the trail for $path",
+    ({ path, expected }) => {
+      const list: Breadcrumb[] = [
+        { path: "/", label: "Home" },
+        { path: "/users", label: "Users", parent: "/", hidden: true },
+        {
+          path: "/users/{id}",
+          label: "User",
+          parent: "/users",
+          hidden: true,
+        },
+        { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
+      ];
+      expect(paths(buildBreadcrumbTrail(path, list))).toStrictEqual(expected);
+      expect(
+        paths(buildBreadcrumbTrail(path, list.toReversed())),
+      ).toStrictEqual(expected);
+    },
+  );
+
+  test("fills params past a hidden breadcrumb", () => {
+    const list: Breadcrumb[] = [
+      { path: "/users/{id}", label: "User", hidden: true },
+      { path: "/users/{id}/posts", label: "Posts", parent: "/users/{id}" },
+    ];
+    const [posts] = buildBreadcrumbTrail("/users/1/posts", list);
+    expect(posts?.path).toBe("/users/{id}/posts");
+    expect(posts?.params).toStrictEqual({ id: "1" });
+  });
+
+  test("keeps meta on the breadcrumbs in the trail", () => {
+    const meta = { icon: "user" };
+    const list: Breadcrumb<{ icon: string }>[] = [
+      { path: "/users", label: "Users" },
+      { path: "/users/{id}", label: "User", parent: "/users", meta },
+    ];
+    const user = buildBreadcrumbTrail("/users/1", list).at(-1);
+    expect(user?.meta).toBe(meta);
   });
 
   test("does not change the definitions", () => {

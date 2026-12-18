@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 import {
   BreadcrumbContext,
   BreadcrumbProvider,
@@ -35,6 +35,20 @@ describe("useBreadcrumbs", () => {
     expect(result.current.breadcrumbs).toStrictEqual([
       { path: "/", label: "Home" },
     ]);
+  });
+
+  test("gives meta the type passed in", () => {
+    const meta = { icon: "home" };
+    const { result } = renderHook(() => useBreadcrumbs<{ icon: string }>(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <BreadcrumbProvider breadcrumbs={[{ path: "/", label: "Home", meta }]}>
+          {children}
+        </BreadcrumbProvider>
+      ),
+    });
+    const [home] = result.current.breadcrumbs;
+    expectTypeOf(home?.meta).toEqualTypeOf<{ icon: string } | undefined>();
+    expect(home?.meta).toBe(meta);
   });
 
   test("returns a value provided directly through BreadcrumbContext", () => {
