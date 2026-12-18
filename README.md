@@ -25,16 +25,6 @@ See the following StackBlitz examples for full implementation:
 
 [With TanStack Router](https://stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-tanstack-router)
 
-The examples are in [`examples/`](examples). To run one locally, install and start it from its folder:
-
-```bash
-cd examples/with-react-router
-pnpm install
-pnpm dev
-```
-
-Use `examples/with-tanstack-router` for the TanStack Router example. Each example has its own dependencies, so it isn't installed with the library.
-
 ### Simple implementation
 
 Wrap the application with BreadcrumbProvider and pass in the list of breadcrumb definitions.
