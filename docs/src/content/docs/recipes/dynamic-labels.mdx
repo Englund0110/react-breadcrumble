@@ -26,7 +26,11 @@ The first argument is the definition path, not the current path. Edit the name b
 Params passed to `useBreadcrumb` take precedence over the values from the path. You don't need to pass them for links to work. They are compared by value, so a new object on each render is fine:
 
 ```ts
-useBreadcrumb("/users/{id}", user?.name ?? "", { id });
+useBreadcrumb(
+  "/users/{id}",
+  user?.name ?? "",
+  id === undefined ? undefined : { id },
+);
 ```
 
 For more control, use `updateBreadcrumb` and `resetBreadcrumb` from `useBreadcrumbs` directly. `useBreadcrumb` calls them in a `useEffect`. `updateBreadcrumb` also takes a function label.
