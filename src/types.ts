@@ -40,7 +40,7 @@ export interface BreadcrumbProviderProps {
   /**
    * The breadcrumb definitions. When a list with different contents is
    * passed, the provider follows it. Labels and params set with
-   * `updateBreadcrumb` are kept for paths that are still in the new list.
+   * `updateBreadcrumb` are kept until `resetBreadcrumb` is called.
    */
   breadcrumbs?: Breadcrumb[];
   /**

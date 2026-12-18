@@ -108,14 +108,44 @@ describe("BreadcrumbProvider", () => {
     });
   });
 
-  test("drops updated labels for paths that were removed", () => {
+  test("restores updated labels for paths that are removed and added back", () => {
     const { result, setList } = renderChangingBreadcrumbs([
       { path: "/a", label: "A" },
     ]);
     act(() => result.current.updateBreadcrumb("/a", "Updated"));
     setList([]);
+    expect(find(result.current.breadcrumbs, "/a")).toBeUndefined();
     setList([{ path: "/a", label: "A" }]);
-    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("A");
+    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("Updated");
+  });
+
+  test("keeps a label set with useBreadcrumb after setBreadcrumbs and a prop change", () => {
+    let list: Breadcrumb[] = [{ path: "/users/{id}", label: "User" }];
+    const { result, rerender } = renderHook(
+      () => {
+        useBreadcrumb("/users/{id}", "Alice");
+        return useBreadcrumbs();
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider breadcrumbs={list}>{children}</BreadcrumbProvider>
+        ),
+      },
+    );
+    act(() =>
+      result.current.setBreadcrumbs((prev) => [
+        ...prev,
+        { path: "/extra", label: "Extra" },
+      ]),
+    );
+    list = [
+      { path: "/users/{id}", label: "User" },
+      { path: "/new", label: "New" },
+    ];
+    rerender();
+    expect(find(result.current.breadcrumbs, "/users/{id}")?.label).toBe(
+      "Alice",
+    );
   });
 
   test("uses the new definition after a reset", () => {
@@ -183,6 +213,40 @@ describe("BreadcrumbProvider", () => {
       params: undefined,
       parent: "/people",
     });
+  });
+
+  test("drops an update whose label setBreadcrumbs replaced", () => {
+    const { result, setList } = renderChangingBreadcrumbs([
+      { path: "/a", label: "A" },
+    ]);
+    act(() => result.current.updateBreadcrumb("/a", "Updated"));
+    act(() => result.current.setBreadcrumbs([{ path: "/a", label: "X" }]));
+    setList([
+      { path: "/a", label: "A" },
+      { path: "/b", label: "B" },
+    ]);
+    expect(find(result.current.breadcrumbs, "/a")?.label).toBe("A");
+  });
+
+  test("applies a label set with useBreadcrumb when its definition arrives later", () => {
+    mockWarn();
+    let list: Breadcrumb[] = [];
+    const { result, rerender } = renderHook(
+      () => {
+        useBreadcrumb("/users/{id}", "Alice");
+        return useBreadcrumbs();
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <BreadcrumbProvider breadcrumbs={list}>{children}</BreadcrumbProvider>
+        ),
+      },
+    );
+    list = [{ path: "/users/{id}", label: "User" }];
+    rerender();
+    expect(find(result.current.breadcrumbs, "/users/{id}")?.label).toBe(
+      "Alice",
+    );
   });
 
   test("keeps the same functions after a state change", () => {
