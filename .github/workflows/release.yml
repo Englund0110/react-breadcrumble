@@ -17,18 +17,19 @@ on:
 permissions:
   contents: read
 
+# One group per tag, so a release never cancels another one waiting to run
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  # Checks, builds and packs the package. This job has no id-token, so the
+  # dependencies it runs can't publish to npm.
+  build:
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: read
-      # Lets npm verify that this workflow publishes the package
-      id-token: write
+    outputs:
+      dist-tag: ${{ steps.version.outputs.dist-tag }}
 
     steps:
       - uses: actions/checkout@v7
@@ -61,7 +62,6 @@ jobs:
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
-      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
@@ -74,6 +74,33 @@ jobs:
       - run: pnpm run build
       - run: pnpm run size
       - run: pnpm test --run
-      - run: npm publish --provenance --tag "$DIST_TAG"
+      - run: npm pack --pack-destination package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: package/*.tgz
+          if-no-files-found: error
+
+  # Publishes the tarball from the build job. It runs no project code.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      # Lets npm verify that this workflow publishes the package
+      id-token: write
+
+    steps:
+      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: package
+      - run: npm publish package/*.tgz --provenance --tag "$DIST_TAG"
         env:
-          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
+          DIST_TAG: ${{ needs.build.outputs.dist-tag }}
