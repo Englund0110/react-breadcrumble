@@ -113,6 +113,10 @@ If several definitions match, the most specific one wins. A static segment beats
 
 The source is in [`examples/`](examples).
 
+## Changelog
+
+See [GitHub Releases](https://github.com/Englund0110/react-breadcrumble/releases), and the [migration guide](https://englund0110.github.io/react-breadcrumble/migrating/) for breaking changes.
+
 ## License
 
 [MIT](LICENSE)

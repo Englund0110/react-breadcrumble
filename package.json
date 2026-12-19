@@ -45,8 +45,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "release": "bumpp && pnpm publish",
-    "release-alpha": "bumpp && pnpm publish --tag alpha",
+    "release": "bumpp",
     "prepublishOnly": "pnpm run build"
   },
   "peerDependencies": {

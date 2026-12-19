@@ -1,0 +1,79 @@
+name: Release
+
+# Publishes the package to npm when a GitHub Release is published.
+#
+# To release, run `pnpm release` on master. bumpp sets the version in
+# package.json, then commits, tags and pushes it. Write the notes for that tag
+# as a GitHub Release and publish it. Mark it as a pre-release if the version
+# has a suffix, like 3.0.1-alpha.2. For a major release, list the breaking
+# changes and link to the migration guide in the docs.
+#
+# npm trusts this workflow through trusted publishing, so no npm token is stored
+# in the repository, and every version gets provenance.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      # Lets npm verify that this workflow publishes the package
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # A version with a suffix goes to the alpha dist-tag, any other to latest.
+      # The tag and the pre-release flag of the GitHub Release must agree with
+      # package.json, so a release can't publish a version nobody meant to.
+      - name: Check the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag $TAG doesn't match the version $version in package.json. Expected the tag v$version."
+            exit 1
+          fi
+          case "$version" in
+            *-*) prerelease=true dist_tag=alpha ;;
+            *) prerelease=false dist_tag=latest ;;
+          esac
+          if [ "$PRERELEASE" != "$prerelease" ]; then
+            echo "::error::$version should be published with pre-release set to $prerelease on the GitHub Release."
+            exit 1
+          fi
+          echo "dist-tag=$dist_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run format:check
+      - run: pnpm run typecheck
+      - run: pnpm run build
+      - run: pnpm run size
+      - run: pnpm test --run
+      - run: npm publish --provenance --tag "$DIST_TAG"
+        env:
+          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
