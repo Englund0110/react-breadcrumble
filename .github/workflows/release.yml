@@ -78,7 +78,7 @@ jobs:
       - run: pnpm run build
       - run: pnpm run size
       - run: pnpm test --run
-      - run: npm pack --pack-destination package
+      - run: mkdir package && npm pack --pack-destination package
       - uses: actions/upload-artifact@v7
         with:
           name: package
