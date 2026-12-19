@@ -1,0 +1,95 @@
+---
+title: React Router
+description: Use react-breadcrumble with React Router.
+sidebar:
+  order: 1
+---
+
+React Router and react-breadcrumble write params differently, `:userId` in routes and `{userId}` in definitions. Use the same names, so `useParams` and the trail agree.
+
+## Definitions and provider
+
+```tsx
+// main.tsx
+import { BreadcrumbProvider, type Breadcrumb } from "react-breadcrumble";
+import { RouterProvider } from "react-router/dom";
+
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Home", path: "/" },
+  { label: "Users", path: "/users", parent: "/" },
+  { label: "User", path: "/users/{userId}", parent: "/users" },
+];
+
+createRoot(document.getElementById("root")!).render(
+  <BreadcrumbProvider breadcrumbs={breadcrumbs}>
+    <RouterProvider router={router} />
+  </BreadcrumbProvider>,
+);
+```
+
+## Breadcrumbs component
+
+Read the path with `useLocation`, and link with React Router's `Link`. Render it in a layout route, inside the router.
+
+```tsx
+// Breadcrumbs.tsx
+import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
+import { Link, useLocation } from "react-router";
+
+export const Breadcrumbs = () => {
+  const location = useLocation();
+  const trail = useBreadcrumbTrail(location.pathname);
+
+  return (
+    <nav aria-label="Breadcrumb">
+      <ul className="breadcrumb">
+        {trail.map((breadcrumb, index) => {
+          const label =
+            typeof breadcrumb.label === "function"
+              ? breadcrumb.label(breadcrumb.params ?? {})
+              : breadcrumb.label;
+
+          return (
+            <li key={breadcrumb.path}>
+              {index === trail.length - 1 ? (
+                <span aria-current="page">{label}</span>
+              ) : (
+                <Link
+                  to={replacePathParams(breadcrumb.path, breadcrumb.params)}
+                >
+                  {label}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+};
+```
+
+## Dynamic label
+
+```tsx
+// routes/user.tsx
+import { useBreadcrumb } from "react-breadcrumble";
+import { useParams } from "react-router";
+
+export default function User() {
+  const { userId } = useParams();
+  const user = users.find((u) => u.id === userId);
+
+  useBreadcrumb("/users/{userId}", user?.name ?? "Unknown user");
+
+  return <h1>{user?.name}</h1>;
+}
+```
+
+## Base path
+
+`useLocation` returns the path without the router's `basename`, so the definitions match it as they are. Pass `basePath` to the provider only for a path that includes the base, like `window.location.pathname`.
+
+## Full example
+
+[Open in StackBlitz](https://stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-react-router) or see [`examples/with-react-router`](https://github.com/Englund0110/react-breadcrumble/tree/master/examples/with-react-router).

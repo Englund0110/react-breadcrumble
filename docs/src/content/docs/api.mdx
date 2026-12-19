@@ -1,0 +1,126 @@
+---
+title: API
+description: Every export of react-breadcrumble.
+---
+
+## Components
+
+### `BreadcrumbProvider`
+
+Holds the definitions and gives them to the hooks.
+
+```tsx
+<BreadcrumbProvider breadcrumbs={breadcrumbs} basePath="/app">
+  {children}
+</BreadcrumbProvider>
+```
+
+| Prop          | Type           | Description                                                                                                             |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `breadcrumbs` | `Breadcrumb[]` | The definitions. The provider follows changes to the list.                                                              |
+| `basePath`    | `string`       | Base path of an app served under a subpath, removed before matching. See [base path](../concepts/wildcards/#base-path). |
+| `children`    | `ReactNode`    |                                                                                                                         |
+
+### `BreadcrumbJsonLd`
+
+Renders the trail for a path as a `schema.org/BreadcrumbList` in a `<script type="application/ld+json">` element. Renders nothing for an empty trail. See [JSON-LD](../recipes/json-ld/).
+
+| Prop       | Type                                  | Description                                             |
+| ---------- | ------------------------------------- | ------------------------------------------------------- |
+| `pathname` | `string`                              | The current path, as passed to `useBreadcrumbTrail`.    |
+| `origin`   | `string`                              | Origin of the site, like `https://example.com`.         |
+| `getName`  | `(breadcrumb) => string \| undefined` | Names a breadcrumb. Return `undefined` to leave it out. |
+
+## Hooks
+
+All hooks must be used within a `BreadcrumbProvider`.
+
+### `useBreadcrumbTrail(pathname)`
+
+Returns the trail for a path, from the root to the current page, with `params` filled in. The trail is memoized and built again only when the path, the breadcrumbs or `basePath` change. The same array is returned until then, so it is readonly.
+
+```ts
+const trail: readonly Breadcrumb[] = useBreadcrumbTrail("/users/1");
+```
+
+### `useBreadcrumb(path, label, params?)`
+
+Sets the label, and optionally the params, of the breadcrumb with the definition path `path` while the component is mounted. Resets it on unmount. Params are compared by value. See [dynamic labels](../recipes/dynamic-labels/).
+
+```ts
+useBreadcrumb("/users/{id}", user?.name ?? "");
+```
+
+### `useBreadcrumbs()`
+
+Returns the context, with these members.
+
+| Member                                   | Description                                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| `breadcrumbs`                            | The current definitions, with changed labels applied.                              |
+| `updateBreadcrumb(path, label, params?)` | Changes a breadcrumb's label and params until `resetBreadcrumb`.                   |
+| `resetBreadcrumb(path)`                  | Restores the label and params from the definitions.                                |
+| `getBreadcrumbTrail(pathname)`           | Builds the trail on each call. Use it outside rendering, like in an event handler. |
+| `basePath`                               | The provider's `basePath`.                                                         |
+
+If no breadcrumb has the path passed to `updateBreadcrumb` or `useBreadcrumb`, the label applies once a breadcrumb with that path is added. In development builds, a warning in the console names the path.
+
+## Functions
+
+These work without the provider.
+
+### `buildBreadcrumbTrail(currentPath, definitions, trail?)`
+
+Builds the trail for a path from a list of definitions. Same result as `getBreadcrumbTrail`, without the base path. Breadcrumbs passed in `trail` are put after it.
+
+```ts
+buildBreadcrumbTrail("/users/1", breadcrumbs);
+// [{ path: "/" ... }, { path: "/users" ... }, { path: "/users/{id}", params: { id: "1" } ... }]
+```
+
+### `matchBreadcrumbByPath(path, definitions)`
+
+Returns the most specific definition that matches the path, or `undefined`.
+
+```ts
+matchBreadcrumbByPath("/users/1", breadcrumbs)?.path; // "/users/{id}"
+```
+
+### `replacePathParams(path, params?)`
+
+Replaces each `{name}` in a path with `params[name]`. Names without a value are left as they are.
+
+```ts
+replacePathParams("/users/{id}", { id: "1" }); // "/users/1"
+```
+
+### `stripBasePath(path, basePath)`
+
+Removes a base path from the start of a path. Returns `undefined` if the path is not under the base path.
+
+```ts
+stripBasePath("/app/users", "/app"); // "/users"
+stripBasePath("/other", "/app"); // undefined
+```
+
+### `buildBreadcrumbJsonLd(trail, options)`
+
+Returns the `BreadcrumbList` object for a trail, to put in the page head with your framework. The options are `origin`, `basePath`, `currentPath` and `getName`. Escape `<` before you put the JSON in a script element yourself.
+
+## Context
+
+### `BreadcrumbContext`
+
+The React context behind the hooks. Use it to provide a value of your own, for example in tests.
+
+## Types
+
+| Type                                               | Description                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| `Breadcrumb<TMeta>`                                | A definition. See [definitions](../concepts/definitions/).  |
+| `BreadcrumbLabel`                                  | `string \| ((params: Record<string, string>) => ReactNode)` |
+| `BreadcrumbContextType<TMeta>`                     | The value returned by `useBreadcrumbs`.                     |
+| `BreadcrumbProviderProps<TMeta>`                   | Props of `BreadcrumbProvider`.                              |
+| `BreadcrumbJsonLdProps<TMeta>`                     | Props of `BreadcrumbJsonLd`.                                |
+| `BreadcrumbJsonLdOptions<TMeta>`                   | Options of `buildBreadcrumbJsonLd`.                         |
+| `BreadcrumbListJsonLd`, `BreadcrumbListItemJsonLd` | The JSON-LD objects.                                        |

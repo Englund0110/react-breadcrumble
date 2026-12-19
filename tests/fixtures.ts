@@ -28,4 +28,4 @@ export const definitions: Breadcrumb[] = [
   { path: "/about", label: "About" },
 ];
 
-export const paths = (trail: Breadcrumb[]) => trail.map((b) => b.path);
+export const paths = (trail: readonly Breadcrumb[]) => trail.map((b) => b.path);

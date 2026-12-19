@@ -5,7 +5,7 @@ import "./index.css";
 // Import the generated route tree
 import { routeTree } from "./routeTree.gen";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
-import { BreadcrumbProvider } from "react-breadcrumble";
+import { BreadcrumbProvider, type Breadcrumb } from "react-breadcrumble";
 
 // Create a new router instance
 const router = createRouter({ routeTree });
@@ -17,13 +17,17 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// Set initial breadcrumbs.
-const breadcrumbs = [
+// Params like {userId} are read from the URL, so the trail links to /users/1.
+const breadcrumbs: Breadcrumb[] = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about", parent: "/" },
   { label: "Users", path: "/users", parent: "/" },
-  { label: "User", path: "/users/{id}", parent: "/users" },
-  { label: "Resume", path: "/users/{id}/resume", parent: "/users/{id}" },
+  { label: "User", path: "/users/{userId}", parent: "/users" },
+  {
+    label: "Resume",
+    path: "/users/{userId}/resume",
+    parent: "/users/{userId}",
+  },
 ];
 
 createRoot(document.getElementById("root")!).render(

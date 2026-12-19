@@ -1,0 +1,29 @@
+---
+title: Parents
+description: How parent links build the trail.
+sidebar:
+  order: 2
+---
+
+import { BasicDemo } from "../../../components/demos";
+
+The trail is built from the current page back to the root. Each definition names the path of the one before it in `parent`.
+
+```ts
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Home", path: "/" },
+  { label: "Users", path: "/users", parent: "/" },
+  { label: "User", path: "/users/{id}", parent: "/users" },
+  { label: "Resume", path: "/users/{id}/resume", parent: "/users/{id}" },
+];
+```
+
+For `/users/1/resume`, the trail is Home › Users › User › Resume.
+
+<BasicDemo client:visible />
+
+A `parent` is looked up by exact path first, so `parent: "/users/{id}"` finds the definition with that path. If none has it, the definition that matches it is used, like a path in the browser.
+
+A definition without `parent` is a root. The trail stops there, and also stops if a parent has no definition. If parents form a loop, the trail built so far is returned.
+
+The order of the list doesn't matter.

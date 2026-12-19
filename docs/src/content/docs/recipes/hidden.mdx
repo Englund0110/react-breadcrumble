@@ -1,0 +1,20 @@
+---
+title: Hidden breadcrumbs
+description: Leave a page out of its children's trails.
+---
+
+import { HiddenDemo } from "../../../components/demos";
+
+A breadcrumb with `hidden: true` is left out of the trail of its children, but it still links them to its parent. With the list below, `/users/1` gives the trail Home › User.
+
+```ts
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Home", path: "/" },
+  { label: "Users", path: "/users", parent: "/", hidden: true },
+  { label: "User", path: "/users/{id}", parent: "/users" },
+];
+```
+
+On its own path, a hidden breadcrumb is still the last item of the trail, so the last item is always the current page. `/users` gives Home › Users.
+
+<HiddenDemo client:visible />

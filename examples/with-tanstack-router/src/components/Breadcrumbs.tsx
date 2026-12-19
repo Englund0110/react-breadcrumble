@@ -1,25 +1,34 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { replacePathParams, useBreadcrumbs } from "react-breadcrumble";
+import { Link, useLocation } from "@tanstack/react-router";
+import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
 
 export const Breadcrumbs = () => {
-  const router = useRouterState();
-  const { getBreadcrumbTrail } = useBreadcrumbs();
-
-  const trail = getBreadcrumbTrail(router.location.pathname);
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const trail = useBreadcrumbTrail(pathname);
 
   return (
-    <ul className="breadcrumb">
-      {trail.map((breadcrumb, index) => (
-        <li key={index}>
-          {trail.length === index + 1 ? (
-            breadcrumb.label
-          ) : (
-            <Link to={replacePathParams(breadcrumb.path, breadcrumb.params)}>
-              {breadcrumb.label}
-            </Link>
-          )}
-        </li>
-      ))}
-    </ul>
+    <nav aria-label="Breadcrumb">
+      <ul className="breadcrumb">
+        {trail.map((breadcrumb, index) => {
+          const label =
+            typeof breadcrumb.label === "function"
+              ? breadcrumb.label(breadcrumb.params ?? {})
+              : breadcrumb.label;
+
+          return (
+            <li key={breadcrumb.path}>
+              {index === trail.length - 1 ? (
+                <span aria-current="page">{label}</span>
+              ) : (
+                <Link
+                  to={replacePathParams(breadcrumb.path, breadcrumb.params)}
+                >
+                  {label}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 };

@@ -1,5 +1,5 @@
 {
-  "name": "vite-react-typescript-starter",
+  "name": "react-breadcrumble-with-tanstack-router",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,12 +13,12 @@
   "dependencies": {
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.1",
-    "react-breadcrumble": "^2.0.1",
+    "react-breadcrumble": "3.0.1-alpha2",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tanstack/router-devtools": "^1.167.5",
+    "@tanstack/react-router-devtools": "^1.167.5",
     "@tanstack/router-plugin": "^1.170.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -27,7 +27,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
-    "typescript": "6.0.3",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.4"
   }

@@ -1,0 +1,100 @@
+---
+title: TanStack Router
+description: Use react-breadcrumble with TanStack Router.
+sidebar:
+  order: 2
+---
+
+TanStack Router writes params as `$userId` in routes, react-breadcrumble as `{userId}` in definitions. Use the same names, so `Route.useParams()` and the trail agree.
+
+## Definitions and provider
+
+```tsx
+// main.tsx
+import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { BreadcrumbProvider, type Breadcrumb } from "react-breadcrumble";
+import { routeTree } from "./routeTree.gen";
+
+const router = createRouter({ routeTree });
+
+const breadcrumbs: Breadcrumb[] = [
+  { label: "Home", path: "/" },
+  { label: "Users", path: "/users", parent: "/" },
+  { label: "User", path: "/users/{userId}", parent: "/users" },
+];
+
+createRoot(document.getElementById("root")!).render(
+  <BreadcrumbProvider breadcrumbs={breadcrumbs}>
+    <RouterProvider router={router} />
+  </BreadcrumbProvider>,
+);
+```
+
+## Breadcrumbs component
+
+Select the path with `useLocation`, so the component only re-renders when it changes. Render it in the root route.
+
+```tsx
+// components/Breadcrumbs.tsx
+import { Link, useLocation } from "@tanstack/react-router";
+import { replacePathParams, useBreadcrumbTrail } from "react-breadcrumble";
+
+export const Breadcrumbs = () => {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const trail = useBreadcrumbTrail(pathname);
+
+  return (
+    <nav aria-label="Breadcrumb">
+      <ul className="breadcrumb">
+        {trail.map((breadcrumb, index) => {
+          const label =
+            typeof breadcrumb.label === "function"
+              ? breadcrumb.label(breadcrumb.params ?? {})
+              : breadcrumb.label;
+
+          return (
+            <li key={breadcrumb.path}>
+              {index === trail.length - 1 ? (
+                <span aria-current="page">{label}</span>
+              ) : (
+                <Link
+                  to={replacePathParams(breadcrumb.path, breadcrumb.params)}
+                >
+                  {label}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+};
+```
+
+## Dynamic label
+
+```tsx
+// routes/users/$userId.tsx
+import { createFileRoute } from "@tanstack/react-router";
+import { useBreadcrumb } from "react-breadcrumble";
+
+export const Route = createFileRoute("/users/$userId")({ component: User });
+
+function User() {
+  const { userId } = Route.useParams();
+  const user = users.find((u) => u.id === userId);
+
+  useBreadcrumb("/users/{userId}", user?.name ?? "Unknown user");
+
+  return <h1>{user?.name}</h1>;
+}
+```
+
+## Base path
+
+`useLocation` returns the path without the router's `basepath`, so the definitions match it as they are. Pass `basePath` to the provider only for a path that includes the base, like `window.location.pathname`.
+
+## Full example
+
+[Open in StackBlitz](https://stackblitz.com/github/Englund0110/react-breadcrumble/tree/master/examples/with-tanstack-router) or see [`examples/with-tanstack-router`](https://github.com/Englund0110/react-breadcrumble/tree/master/examples/with-tanstack-router).

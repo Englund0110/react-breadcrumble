@@ -1,0 +1,37 @@
+---
+title: react-breadcrumble
+description: Router-agnostic, typed breadcrumbs for React, with dynamic labels and no dependencies.
+template: splash
+hero:
+  tagline: Breadcrumbs for React. Define them by path, get the trail for the current page. Works with any router.
+  actions:
+    - text: Get started
+      link: getting-started/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/Englund0110/react-breadcrumble
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+import { BasicDemo } from "../../components/demos";
+
+<BasicDemo client:load />
+
+<CardGrid>
+  <Card title="Router-agnostic" icon="random">
+    Pass the current path from React Router, TanStack Router or your own router.
+    The library only reads strings.
+  </Card>
+  <Card title="Typed" icon="seti:typescript">
+    Written in TypeScript, with a type parameter for your own `meta` data.
+  </Card>
+  <Card title="No dependencies" icon="approve-check">
+    React is the only peer dependency. The bundle is measured in CI.
+  </Card>
+  <Card title="Dynamic labels" icon="pencil">
+    Labels can be functions of the path params, or be set from a page with
+    `useBreadcrumb` once data loads.
+  </Card>
+</CardGrid>
