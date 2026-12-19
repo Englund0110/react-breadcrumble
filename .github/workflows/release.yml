@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes the package to npm when a GitHub Release is published.
+# Stages the package on npm when a GitHub Release is published.
 #
 # To release, run `pnpm release` on master. bumpp sets the version in
 # package.json, then commits, tags and pushes it. Write the notes for that tag
@@ -8,8 +8,12 @@ name: Release
 # has a suffix, like 3.0.1-alpha.2. For a major release, list the breaking
 # changes and link to the migration guide in the docs.
 #
+# The workflow stages the version on npm, where nobody can install it yet.
+# Approve it with 2FA on npmjs.com, or with `npm stage approve`, to publish it.
+#
 # npm trusts this workflow through trusted publishing, so no npm token is stored
-# in the repository, and every version gets provenance.
+# in the repository, and every version gets provenance. The trusted publisher
+# on npm only allows staged publishing, so a run can't publish without you.
 on:
   release:
     types: [published]
@@ -81,18 +85,18 @@ jobs:
           path: package/*.tgz
           if-no-files-found: error
 
-  # Publishes the tarball from the build job. It runs no project code.
+  # Stages the tarball from the build job. It runs no project code.
   publish:
     needs: build
     runs-on: ubuntu-latest
 
     permissions:
       contents: read
-      # Lets npm verify that this workflow publishes the package
+      # Lets npm verify that this workflow stages the package
       id-token: write
 
     steps:
-      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24
+      # npm stage needs npm 11.15.0 or later, which comes with Node 24.18 and up
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
@@ -101,6 +105,6 @@ jobs:
         with:
           name: package
           path: package
-      - run: npm publish package/*.tgz --provenance --tag "$DIST_TAG"
+      - run: npm stage publish package/*.tgz --provenance --tag "$DIST_TAG"
         env:
           DIST_TAG: ${{ needs.build.outputs.dist-tag }}
