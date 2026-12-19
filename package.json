@@ -1,6 +1,6 @@
 {
   "name": "react-breadcrumble",
-  "version": "3.0.1-alpha2",
+  "version": "3.0.0",
   "description": "Breadcrumbs for React, defined by path. Works with any router.",
   "keywords": [
     "react",
