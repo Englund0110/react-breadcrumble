@@ -38,6 +38,7 @@ export default defineConfig({
           label: "Router guides",
           items: [{ autogenerate: { directory: "guides" } }],
         },
+        { label: "Migrating from 2.x", slug: "migrating" },
       ],
       plugins: [
         starlightLlmsTxt({
